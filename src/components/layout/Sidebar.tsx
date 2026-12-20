@@ -99,7 +99,7 @@ export function Sidebar({
     },
     {
       id: 'ai',
-      label: 'NEXUS AI',
+      label: 'Nexus AI',
       icon: <Sparkles className="w-4 h-4" strokeWidth={1.6} />,
     },
   ];
