@@ -39,39 +39,25 @@ body,
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scrollbar-gutter: stable;
 }
 
-/* Dedicated main content scroll region with permanently reserved gutter so
-   switching between tall and short pages can never shift content horizontally. */
+/* Dedicated main content scroll region without visible scrollbars */
 .nexus-main-scroll {
-  overflow-y: scroll;
+  overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-gutter: stable;
+  overscroll-behavior-y: none;
 }
 
-/* Crisp custom scrollbars on pure black */
+/* Hide scrollbars globally while preserving scroll behavior */
 * {
-  scrollbar-width: thin;
-  scrollbar-color: #242424 #000000;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 *::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-*::-webkit-scrollbar-track {
-  background: #000000;
-}
-
-*::-webkit-scrollbar-thumb {
-  background-color: #222222;
-  border-radius: 3px;
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background-color: #363636;
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 /* Keyboard focus visibility */

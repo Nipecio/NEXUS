@@ -290,7 +290,7 @@ function NexusWorkspaceShell({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full min-h-full"
+              className="w-full"
             >
               {route === 'home' && (
                 <HomePage

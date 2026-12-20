@@ -115,7 +115,7 @@ export function SettingsPage({
   };
 
   return (
-    <div className="w-full max-w-[1120px] mx-auto px-5 sm:px-8 py-8">
+    <div className="w-full max-w-[1120px] mx-auto px-5 sm:px-8 pt-8 pb-5">
       <header className="pb-6 border-b border-[#1C1C1C]">
         <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-white">Settings</h1>
         <p className="mt-1 text-[13px] text-[#888888]">
