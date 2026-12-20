@@ -2,7 +2,7 @@ const crypto = require('node:crypto');
 const tokenStore = require('../tokenStore.cjs');
 const { startOAuthFlow } = require('../oauthServer.cjs');
 
-const NOTION_NOTION_REDIRECT_URI = 'https://nexus-xi-coral-98.vercel.app/api/oauth/notion';
+const NOTION_REDIRECT_URI = 'https://nexus-xi-coral-98.vercel.app/api/oauth/notion';
 
 const NOTION_CLIENT_ID = process.env.NOTION_CLIENT_ID || '43cd872b-594c-817f-889d-003719c9ad24';
 const NOTION_CLIENT_SECRET = process.env.NOTION_CLIENT_SECRET || '';

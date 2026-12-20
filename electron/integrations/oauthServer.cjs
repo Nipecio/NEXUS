@@ -2,8 +2,17 @@ const http = require('node:http');
 const { shell } = require('electron');
 
 const REDIRECT_URI = 'http://127.0.0.1:3847/oauth/callback';
+let activeServer = null;
 
 function startOAuthFlow(authUrl, expectedState, timeoutMs = 120000) {
+  if (activeServer) {
+    try {
+      activeServer.close();
+    } catch {
+      // ignore
+    }
+    activeServer = null;
+  }
   return new Promise((resolve, reject) => {
     let settled = false;
     const server = http.createServer((req, res) => {
@@ -61,6 +70,7 @@ function startOAuthFlow(authUrl, expectedState, timeoutMs = 120000) {
       reject(err);
     });
 
+    activeServer = server;
     server.listen(3847, '127.0.0.1', () => {
       shell.openExternal(authUrl);
     });
