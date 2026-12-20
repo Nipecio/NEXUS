@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { Session, User } from '@supabase/supabase-js';
-import { Download, ExternalLink, Menu, Search } from 'lucide-react';
+import { CheckCircle2, Download, ExternalLink, Layers, Menu, Monitor, Search, ShieldCheck, Zap } from 'lucide-react';
 import type {
   AiHubTab,
   ApplicationItem,
@@ -631,33 +631,119 @@ const DESKTOP_DOWNLOAD_URL =
 function DesktopOnlyScreen({
   title,
   message,
+  badge = 'Desktop App · Windows 10 & 11',
+  confirmed = false,
   showDownload = true,
 }: {
   title: string;
   message: string;
+  badge?: string;
+  confirmed?: boolean;
   showDownload?: boolean;
 }) {
   return (
-    <div className="min-h-screen w-full bg-black text-white flex items-center justify-center px-6">
-      <div className="w-full max-w-[420px] rounded-xl border border-[#1C1C1C] bg-[#080808] p-8 text-center">
-        <div className="flex items-center justify-center gap-2.5 mb-6">
-          <NexusMark className="w-8 h-7" />
-          <span className="text-[14px] font-semibold tracking-[0.14em] text-white">NEXUS</span>
+    <div className="min-h-screen w-full bg-black text-white flex flex-col">
+      {/* Top Navigation */}
+      <header className="w-full border-b border-[#141414]">
+        <div className="max-w-[1040px] mx-auto px-6 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <NexusMark className="w-7 h-6" />
+            <span className="text-[13px] font-semibold tracking-[0.14em] text-white">NEXUS</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="hidden sm:inline-block text-[12px] text-[#666666] font-mono">
+              v1.0.0 · win-x64
+            </span>
+            {showDownload && (
+              <a
+                href={DESKTOP_DOWNLOAD_URL}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#2B2B2B] bg-[#0D0D0D] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-[#161616] transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Download
+              </a>
+            )}
+          </div>
         </div>
-        <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-white">{title}</h1>
-        <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#A1A1A1]">{message}</p>
-        {showDownload && (
-          <a
-            href={DESKTOP_DOWNLOAD_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-6 inline-flex items-center justify-center gap-2 rounded-md bg-white px-4 py-2.5 text-[13px] font-semibold text-black hover:bg-zinc-200 transition-colors"
-          >
-            <Download className="w-4 h-4" />
-            Download for Windows
-          </a>
-        )}
-      </div>
+      </header>
+
+      {/* Hero Section */}
+      <main className="flex-1 flex flex-col items-center justify-center px-6 py-16">
+        <div className="w-full max-w-[760px] text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#1C1C1C] bg-[#080808] px-3.5 py-1 text-[12px] text-[#A1A1A1] mb-7">
+            {confirmed ? (
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+            ) : (
+              <Monitor className="w-3.5 h-3.5 text-[#A1A1A1]" />
+            )}
+            <span>{badge}</span>
+          </div>
+
+          <h1 className="text-[36px] sm:text-[48px] font-semibold tracking-[-0.03em] leading-[1.1] text-white">
+            {title}
+          </h1>
+
+          <p className="mt-5 text-[15px] sm:text-[16px] leading-relaxed text-[#888888] max-w-[540px] mx-auto">
+            {message}
+          </p>
+
+          {showDownload && (
+            <div className="mt-9 flex flex-col items-center gap-3">
+              <a
+                href={DESKTOP_DOWNLOAD_URL}
+                className="inline-flex items-center justify-center gap-2.5 rounded-lg bg-white px-6 py-3 text-[14px] font-semibold text-black hover:bg-zinc-200 transition-colors shadow-[0_0_40px_rgba(255,255,255,0.08)]"
+              >
+                <Download className="w-4 h-4" />
+                Download for Windows
+              </a>
+              <span className="text-[12px] text-[#555555]">
+                Windows 10 / 11 (64-bit) · Installer (.exe) · Free
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Feature Highlights */}
+        <div className="mt-16 w-full max-w-[920px] grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="rounded-xl border border-[#1C1C1C] bg-[#060606] p-5 text-left">
+            <div className="w-8 h-8 rounded-md border border-[#1C1C1C] bg-[#0D0D0D] flex items-center justify-center mb-3.5">
+              <Zap className="w-4 h-4 text-white" />
+            </div>
+            <h2 className="text-[14px] font-medium text-white">Native App Launching</h2>
+            <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#777777]">
+              Launch installed Windows apps directly or open entire project stacks in one click.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-[#1C1C1C] bg-[#060606] p-5 text-left">
+            <div className="w-8 h-8 rounded-md border border-[#1C1C1C] bg-[#0D0D0D] flex items-center justify-center mb-3.5">
+              <Layers className="w-4 h-4 text-white" />
+            </div>
+            <h2 className="text-[14px] font-medium text-white">Unified Workspace</h2>
+            <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#777777]">
+              Organize applications, nested collections, bookmarks, and files in a focused interface.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-[#1C1C1C] bg-[#060606] p-5 text-left">
+            <div className="w-8 h-8 rounded-md border border-[#1C1C1C] bg-[#0D0D0D] flex items-center justify-center mb-3.5">
+              <ShieldCheck className="w-4 h-4 text-white" />
+            </div>
+            <h2 className="text-[14px] font-medium text-white">Synced &amp; Verified</h2>
+            <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#777777]">
+              Cloud-backed workspaces with verified authentication and keyboard-first navigation.
+            </p>
+          </div>
+        </div>
+      </main>
+
+      {/* Minimal Footer */}
+      <footer className="w-full border-t border-[#141414]">
+        <div className="max-w-[1040px] mx-auto px-6 h-14 flex items-center justify-between text-[12px] text-[#555555]">
+          <span>NEXUS Desktop</span>
+          <span>Windows x64 · v1.0.0</span>
+        </div>
+      </footer>
     </div>
   );
 }
@@ -854,23 +940,28 @@ export default function App() {
     if (emailConfirmedInBrowser) {
       return (
         <DesktopOnlyScreen
-          title="Congrats, your email is confirmed"
-          message="Sign in on the NEXUS desktop app to continue."
+          badge="Email verified"
+          confirmed
+          title="Congrats, your email is confirmed."
+          message="Your account is ready. Open the NEXUS desktop app to sign in and access your workspace, or download the installer below."
         />
       );
     }
     if (passwordUpdatedInBrowser) {
       return (
         <DesktopOnlyScreen
-          title="Password updated"
+          badge="Password updated"
+          confirmed
+          title="Password updated."
           message="Sign in on the NEXUS desktop app with your new password to continue."
         />
       );
     }
     return (
       <DesktopOnlyScreen
-        title="NEXUS is a desktop app"
-        message="Open the downloaded NEXUS desktop app to sign in and access your workspace."
+        badge="Desktop Application · Windows 10 & 11"
+        title="Your workspace, built for the desktop."
+        message="NEXUS runs natively on Windows. Download the desktop app to sign in, launch installed tools, and organize your workspace."
       />
     );
   }
