@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, nativeImage, nativeTheme, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, nativeImage, nativeTheme, shell } = require('electron');
 const { execFile } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -127,7 +127,19 @@ function isProtocolRegisteredWindows(scheme) {
 }
 
 ipcMain.handle('nexus:launch-app', async (_event, payload = {}) => {
-  const { url, name, slug } = payload || {};
+  const { url, name, slug, localPath } = payload || {};
+
+  // 0. If a specific local executable/shortcut path is configured, launch it directly
+  if (localPath && typeof localPath === 'string') {
+    if (!fs.existsSync(localPath)) {
+      return { ok: false, error: `File not found: ${localPath}` };
+    }
+    const errMsg = await shell.openPath(localPath);
+    if (!errMsg) {
+      return { ok: true, mode: 'local-path' };
+    }
+    return { ok: false, error: errMsg };
+  }
 
   // 1. Try installed Windows Start Menu shortcut (.lnk)
   const shortcut = findWindowsShortcut(name, slug);
@@ -155,7 +167,42 @@ ipcMain.handle('nexus:launch-app', async (_event, payload = {}) => {
     return { ok: true, mode: 'browser' };
   }
 
-  return { ok: false };
+  return { ok: false, error: 'Could not launch application or open URL.' };
+});
+
+ipcMain.handle('nexus:pick-local-app', async () => {
+  const filters =
+    process.platform === 'win32'
+      ? [{ name: 'Applications & Shortcuts', extensions: ['exe', 'lnk', 'bat', 'cmd'] }]
+      : process.platform === 'darwin'
+      ? [{ name: 'Applications', extensions: ['app'] }]
+      : [{ name: 'All Files', extensions: ['*'] }];
+
+  const result = await dialog.showOpenDialog({
+    title: 'Select Local Application',
+    properties: ['openFile'],
+    filters,
+  });
+
+  if (result.canceled || !result.filePaths || result.filePaths.length === 0) {
+    return { canceled: true };
+  }
+
+  const filePath = result.filePaths[0];
+  const baseName = path.basename(filePath, path.extname(filePath));
+  return { canceled: false, filePath, name: baseName };
+});
+
+ipcMain.handle('nexus:open-external', async (_event, url) => {
+  if (typeof url !== 'string' || (!url.startsWith('http://') && !url.startsWith('https://'))) {
+    return { ok: false, error: 'Invalid URL. Must start with http:// or https://' };
+  }
+  try {
+    await shell.openExternal(url);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'Failed to open URL' };
+  }
 });
 
 function createWindow() {

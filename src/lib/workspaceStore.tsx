@@ -198,8 +198,10 @@ interface WorkspaceContextValue {
 
   // Workspaces
   switchWorkspace: (id: string) => void;
-  createWorkspace: (name: string, icon?: IconName, brandSlug?: string) => Workspace;
+  createWorkspace: (name: string, icon?: IconName, brandSlug?: string, description?: string) => Workspace;
   renameWorkspace: (id: string, name: string) => void;
+  updateWorkspace: (id: string, patch: Partial<Pick<Workspace, 'name' | 'description' | 'icon' | 'brandSlug'>>) => void;
+  reorderWorkspaces: (orderedIds: string[]) => void;
   deleteWorkspace: (id: string) => void;
 
   // Preferences & Home Sections
@@ -229,6 +231,8 @@ interface WorkspaceContextValue {
   createApplication: (input: {
     name: string;
     url: string;
+    localPath?: string;
+    category?: string;
     description?: string;
     icon?: IconName;
     brandSlug?: string;
@@ -436,19 +440,29 @@ export function WorkspaceProvider({
 
   // Workspaces
   const switchWorkspace = useCallback((id: string) => {
+    const now = Date.now();
     setData((prev) =>
-      prev.workspaces.some((w) => w.id === id) ? { ...prev, activeWorkspaceId: id } : prev
+      prev.workspaces.some((w) => w.id === id)
+        ? {
+            ...prev,
+            activeWorkspaceId: id,
+            workspaces: prev.workspaces.map((w) => (w.id === id ? { ...w, lastOpenedAt: now } : w)),
+          }
+        : prev
     );
   }, []);
 
   const createWorkspace = useCallback(
-    (name: string, icon: IconName = 'layers', brandSlug?: string): Workspace => {
+    (name: string, icon: IconName = 'layers', brandSlug?: string, description?: string): Workspace => {
+      const now = Date.now();
       const ws: Workspace = {
         id: uid('ws'),
         name: name.trim() || 'Untitled workspace',
+        description: description?.trim() || undefined,
         icon,
         brandSlug,
-        createdAt: Date.now(),
+        lastOpenedAt: now,
+        createdAt: now,
       };
       setData((prev) => ({
         ...prev,
@@ -467,6 +481,34 @@ export function WorkspaceProvider({
       ...prev,
       workspaces: prev.workspaces.map((w) => (w.id === id ? { ...w, name: trimmed } : w)),
     }));
+  }, []);
+
+  const updateWorkspace = useCallback(
+    (id: string, patch: Partial<Pick<Workspace, 'name' | 'description' | 'icon' | 'brandSlug'>>) => {
+      setData((prev) => ({
+        ...prev,
+        workspaces: prev.workspaces.map((w) => (w.id === id ? { ...w, ...patch } : w)),
+      }));
+    },
+    []
+  );
+
+  const reorderWorkspaces = useCallback((orderedIds: string[]) => {
+    setData((prev) => {
+      const byId = new Map(prev.workspaces.map((w) => [w.id, w]));
+      const reordered: Workspace[] = [];
+      orderedIds.forEach((id, idx) => {
+        const ws = byId.get(id);
+        if (ws) {
+          reordered.push({ ...ws, order: idx });
+          byId.delete(id);
+        }
+      });
+      for (const ws of byId.values()) {
+        reordered.push({ ...ws, order: reordered.length });
+      }
+      return { ...prev, workspaces: reordered };
+    });
   }, []);
 
   const deleteWorkspace = useCallback((id: string) => {
@@ -1453,6 +1495,8 @@ export function WorkspaceProvider({
       switchWorkspace,
       createWorkspace,
       renameWorkspace,
+      updateWorkspace,
+      reorderWorkspaces,
       deleteWorkspace,
       updatePreferences,
       toggleSectionVisibility,
@@ -1513,6 +1557,8 @@ export function WorkspaceProvider({
       switchWorkspace,
       createWorkspace,
       renameWorkspace,
+      updateWorkspace,
+      reorderWorkspaces,
       deleteWorkspace,
       updatePreferences,
       toggleSectionVisibility,

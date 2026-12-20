@@ -59,8 +59,11 @@ export type IndicatorTone =
 export interface Workspace {
   id: string;
   name: string;
+  description?: string;
   icon: IconName;
   brandSlug?: string;
+  order?: number;
+  lastOpenedAt?: number;
   createdAt: number;
 }
 
@@ -84,6 +87,8 @@ export interface ApplicationItem {
   workspaceId: string;
   name: string;
   url: string;
+  localPath?: string;
+  category?: string;
   description?: string;
   icon: IconName;
   brandSlug?: string;
@@ -357,5 +362,48 @@ export interface AiRecommendationItem {
   status: 'pending' | 'added' | 'dismissed';
   createdAt: number;
   workspaceId?: string;
+}
+
+export type DashboardWidgetType =
+  | 'quick-notes'
+  | 'tasks'
+  | 'pinned-websites'
+  | 'recently-opened'
+  | 'favorite-apps';
+
+export interface DashboardWidgetConfig {
+  id: string;
+  type: DashboardWidgetType;
+  title: string;
+  visible: boolean;
+  order: number;
+}
+
+export interface DashboardTask {
+  id: string;
+  text: string;
+  done: boolean;
+  createdAt: number;
+}
+
+declare global {
+  interface Window {
+    nexusDesktop?: {
+      isElectron: boolean;
+      platform: string;
+      launchApp: (payload: {
+        url?: string;
+        name?: string;
+        slug?: string;
+        localPath?: string;
+      }) => Promise<{ ok: boolean; mode?: string; error?: string }>;
+      pickLocalApp?: () => Promise<{
+        canceled: boolean;
+        filePath?: string;
+        name?: string;
+      }>;
+      openExternal?: (url: string) => Promise<{ ok: boolean; error?: string }>;
+    };
+  }
 }
 

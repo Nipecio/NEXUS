@@ -311,6 +311,10 @@ function NexusWorkspaceShell({
                     setAiTab(nextTab);
                     setRoute('ai');
                   }}
+                  onOpenSearch={() => setCommandOpen(true)}
+                  onNewWorkspace={() => setWsModalOpen(true)}
+                  onNewWebsite={() => setBmModal({ open: true })}
+                  onDeleteWorkspace={(ws) => setDeleteWsTarget(ws)}
                 />
               )}
 
