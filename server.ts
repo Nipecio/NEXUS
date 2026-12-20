@@ -11,7 +11,7 @@ import {
   sanitizeHttpUrl,
   streamGroqChat,
   type GroqMessage,
-} from './server/groqService';
+} from './server/groqService.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
