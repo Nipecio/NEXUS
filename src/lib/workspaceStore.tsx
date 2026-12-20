@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AiChatMessage,
   AiProjectConversation,
@@ -33,6 +33,7 @@ import {
   syncConversationToSupabase,
   syncRecommendationsToSupabase,
 } from './aiClient';
+import { fetchWorkspaceFromSupabase, syncWorkspaceToSupabase } from './workspaceSupabaseSync';
 
 function uid(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -321,19 +322,45 @@ export function WorkspaceProvider({
     loadWorkspaceData(userId, defaultDisplayName)
   );
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const skipNextCloudSyncRef = useRef(false);
 
-  // Switch dataset when authenticated user changes
+  // Switch dataset & hydrate from Supabase when authenticated user changes
   useEffect(() => {
-    setData(loadWorkspaceData(userId, defaultDisplayName));
+    let cancelled = false;
+    const local = loadWorkspaceData(userId, defaultDisplayName);
+    skipNextCloudSyncRef.current = true;
+    setData(local);
+
+    void fetchWorkspaceFromSupabase(userId).then((remote) => {
+      if (cancelled) return;
+      if (remote && Array.isArray(remote.workspaces) && remote.workspaces.length > 0) {
+        skipNextCloudSyncRef.current = true;
+        setData(remote);
+      } else {
+        void syncWorkspaceToSupabase(userId, local);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [userId, defaultDisplayName]);
 
-  // Persist changes scoped to the authenticated user ID
+  // Persist changes locally and sync to Supabase
   useEffect(() => {
     try {
       window.localStorage.setItem(getStorageKey(userId), JSON.stringify(data));
     } catch {
       // ignore storage quota errors
     }
+    if (skipNextCloudSyncRef.current) {
+      skipNextCloudSyncRef.current = false;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void syncWorkspaceToSupabase(userId, data);
+    }, 400);
+    return () => window.clearTimeout(timer);
   }, [data, userId]);
 
   const dismissToast = useCallback((id: string) => {

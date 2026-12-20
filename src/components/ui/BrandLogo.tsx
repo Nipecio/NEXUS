@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { SimpleIcon } from 'simple-icons';
+import { POPULAR_APPS_CATALOG } from '../../lib/appCatalog';
 import {
   si1password,
   si7zip,
@@ -2233,27 +2234,6 @@ const CUSTOM_PICKABLE_TITLES: Record<string, string> = {
   codepen: 'CodePen',
 };
 
-export const PICKABLE_SIMPLE_ICONS: PickableSimpleIcon[] = [
-  ...Object.entries(SIMPLE_ICON_BY_KEY)
-    .filter(([slug]) => slug !== 'docker-hub')
-    .map(([slug, icon]) => ({
-      slug,
-      title: icon.title,
-    })),
-  ...Object.entries(CUSTOM_PICKABLE_TITLES).map(([slug, title]) => ({
-    slug,
-    title,
-  })),
-].sort((a, b) => a.title.localeCompare(b.title));
-
-export function searchPickableIcons(query: string): PickableSimpleIcon[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return PICKABLE_SIMPLE_ICONS;
-  return PICKABLE_SIMPLE_ICONS.filter(
-    (item) => item.title.toLowerCase().includes(q) || item.slug.toLowerCase().includes(q)
-  );
-}
-
 function extractFaviconHost(url?: string): string | null {
   if (!url) return null;
   try {
@@ -2275,6 +2255,47 @@ for (const [host, key] of HOST_TO_KEY) {
   }
 }
 
+const NAME_TO_HOST: Record<string, string> = {};
+for (const app of POPULAR_APPS_CATALOG) {
+  const host = extractFaviconHost(app.url);
+  if (host) {
+    if (!KEY_TO_HOST[app.slug]) {
+      KEY_TO_HOST[app.slug] = host;
+    }
+    NAME_TO_HOST[app.name.trim().toLowerCase()] = host;
+  }
+}
+
+export const PICKABLE_SIMPLE_ICONS: PickableSimpleIcon[] = [
+  ...Object.entries(SIMPLE_ICON_BY_KEY)
+    .filter(([slug]) => slug !== 'docker-hub' && Boolean(KEY_TO_HOST[slug]))
+    .map(([slug, icon]) => ({
+      slug,
+      title: icon.title,
+    })),
+  ...Object.entries(CUSTOM_PICKABLE_TITLES)
+    .filter(([slug]) => Boolean(KEY_TO_HOST[slug]))
+    .map(([slug, title]) => ({
+      slug,
+      title,
+    })),
+].sort((a, b) => a.title.localeCompare(b.title));
+
+export function searchPickableIcons(query: string): PickableSimpleIcon[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return PICKABLE_SIMPLE_ICONS;
+  return PICKABLE_SIMPLE_ICONS.filter(
+    (item) => item.title.toLowerCase().includes(q) || item.slug.toLowerCase().includes(q)
+  );
+}
+
+function getFaviconUrl(host: string, tier: number): string | null {
+  if (tier === 0) return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
+  if (tier === 1) return `https://icons.duckduckgo.com/ip3/${encodeURIComponent(host)}.ico`;
+  if (tier === 2) return `https://${host}/favicon.ico`;
+  return null;
+}
+
 export function BrandLogo({
   slug,
   url,
@@ -2288,18 +2309,30 @@ export function BrandLogo({
   fallbackIcon?: IconName;
   className?: string;
 }) {
-  const [failedHost, setFailedHost] = useState<string | null>(null);
   const key = resolveBrandKey(slug, url, name);
-  const faviconHost = extractFaviconHost(url) ?? (key ? KEY_TO_HOST[key] : null);
-  if (faviconHost && failedHost !== faviconHost) {
+  const normalizedName = name?.trim().toLowerCase();
+  const faviconHost =
+    extractFaviconHost(url) ??
+    (slug ? KEY_TO_HOST[slug] : undefined) ??
+    (key ? KEY_TO_HOST[key] : undefined) ??
+    (normalizedName ? NAME_TO_HOST[normalizedName] : undefined) ??
+    null;
+
+  const [tier, setTier] = useState(0);
+  useEffect(() => {
+    setTier(0);
+  }, [faviconHost]);
+
+  const faviconSrc = faviconHost ? getFaviconUrl(faviconHost, tier) : null;
+  if (faviconHost && faviconSrc) {
     return (
       <img
-        src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(faviconHost)}&sz=64`}
+        src={faviconSrc}
         alt={name || faviconHost}
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
-        onError={() => setFailedHost(faviconHost)}
+        onError={() => setTier((t) => t + 1)}
         className={`${className} shrink-0 rounded-[3px] object-contain`}
       />
     );

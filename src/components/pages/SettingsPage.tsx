@@ -1,14 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
   Check,
-  Download,
   Eye,
   EyeOff,
   LogOut,
   Trash2,
-  Upload,
 } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import type { Workspace } from '../../types/nexus';
@@ -37,8 +35,6 @@ export function SettingsPage({
     updatePreferences,
     toggleSectionVisibility,
     moveSection,
-    exportWorkspaceJson,
-    importWorkspaceJson,
     pushToast,
   } = useWorkspace();
 
@@ -46,7 +42,6 @@ export function SettingsPage({
   const [wsName, setWsName] = useState(activeWorkspace.name);
   const [sendingReset, setSendingReset] = useState(false);
   const [resetSent, setResetSent] = useState(false);
-  const importRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setWsName(activeWorkspace.name);
@@ -86,32 +81,6 @@ export function SettingsPage({
     } finally {
       setSendingReset(false);
     }
-  };
-
-  const handleExport = () => {
-    const json = exportWorkspaceJson();
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `nexus-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    pushToast('Backup exported', 'Downloaded workspace JSON file.');
-  };
-
-  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        const result = importWorkspaceJson(reader.result);
-        pushToast(result.ok ? 'Backup restored' : 'Import failed', result.message, result.ok ? 'default' : 'error');
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
   };
 
   return (
@@ -314,54 +283,15 @@ export function SettingsPage({
           </div>
         </section>
 
-        {/* Data & Backup */}
+        {/* Data management */}
         <section>
           <h2 className="text-[14px] font-medium text-white">Data management</h2>
           <div className="mt-3 rounded-md border border-[#1C1C1C] bg-[#060606] divide-y divide-[#141414]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
               <div>
-                <p className="text-[13px] text-white">Export workspace backup</p>
-                <p className="text-[12px] text-[#666666] mt-0.5">
-                  Download your applications, collections, projects, bookmarks, and files as JSON.
-                </p>
-              </div>
-              <Button variant="secondary" size="sm" onClick={handleExport}>
-                <Download className="w-3.5 h-3.5" />
-                Export JSON
-              </Button>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
-              <div>
-                <p className="text-[13px] text-white">Import workspace backup</p>
-                <p className="text-[12px] text-[#666666] mt-0.5">
-                  Restore data from a previously exported NEXUS JSON file.
-                </p>
-              </div>
-              <div>
-                <input
-                  ref={importRef}
-                  type="file"
-                  accept="application/json"
-                  onChange={handleImport}
-                  className="sr-only"
-                />
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => importRef.current?.click()}
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  Import JSON
-                </Button>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
-              <div>
                 <p className="text-[13px] text-[#E57373]">Reset workspace data</p>
                 <p className="text-[12px] text-[#666666] mt-0.5">
-                  Remove all locally saved collections, applications, projects, bookmarks, and files.
+                  Remove all synced collections, applications, projects, bookmarks, and files.
                 </p>
               </div>
               <Button variant="danger" size="sm" onClick={onConfirmResetWorkspace}>
