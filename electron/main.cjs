@@ -1,3 +1,4 @@
+require('dotenv').config();
 const { app, BrowserWindow, dialog, ipcMain, nativeImage, nativeTheme, shell } = require('electron');
 const { execFile } = require('node:child_process');
 const fs = require('node:fs');
