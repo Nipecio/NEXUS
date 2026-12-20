@@ -33,7 +33,7 @@ const slack = createOAuthStubProvider({
   name: 'Slack',
   description: 'Search messages, channels, and shared threads.',
   permissions: 'Read-only message search (search:read).',
-  envClientIdKey: 'SLACK_CLIENT_ID',
+  envClientIdKey: 'SLACK_ID',
   resultType: 'messages',
 });
 
