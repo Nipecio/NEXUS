@@ -67,13 +67,14 @@ function getStatus() {
 
 async function search(query, { timeoutMs = 6000 } = {}) {
   const stored = tokenStore.getToken(metadata.id);
-  if (!stored?.accessToken || !query.trim()) return [];
+  if (!stored?.accessToken) return [];
 
+  const q = query.trim() || 'after:2020-01-01';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(
-      `https://slack.com/api/search.messages?query=${encodeURIComponent(query)}&count=6`,
+      `https://slack.com/api/search.messages?query=${encodeURIComponent(q)}&sort=timestamp&sort_dir=desc&count=6`,
       {
         headers: { Authorization: `Bearer ${stored.accessToken}` },
         signal: controller.signal,
