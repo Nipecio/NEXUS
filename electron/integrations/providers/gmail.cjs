@@ -75,8 +75,11 @@ async function search(query, { timeoutMs = 6000 } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    const listUrl = query.trim()
+      ? `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${encodeURIComponent(query)}&maxResults=5`
+      : `https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=5`;
     const listRes = await fetch(
-      `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${encodeURIComponent(query)}&maxResults=5`,
+      listUrl,
       { headers: { Authorization: `Bearer ${stored.accessToken}` }, signal: controller.signal }
     );
     if (!listRes.ok) return [];

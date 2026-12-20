@@ -81,6 +81,7 @@ export function CommandPalette({
   const [activeTab, setActiveTab] = useState<'all' | 'local' | 'github' | 'google-drive' | 'notion' | 'gmail' | 'slack'>('all');
   const [universalLoading, setUniversalLoading] = useState(false);
   const [universalResults, setUniversalResults] = useState<UniversalSearchResult[]>([]);
+  const [universalErrors, setUniversalErrors] = useState<{ provider: string; message: string }[]>([]);
   const [connectedProviders, setConnectedProviders] = useState<string[]>([]);
 
   useEffect(() => {
@@ -93,22 +94,19 @@ export function CommandPalette({
   useEffect(() => {
     if (!open || !window.nexusDesktop?.universalSearch) return;
     const trimmed = query.trim();
-    if (trimmed.length < 2) {
-      setUniversalResults([]);
-      setUniversalLoading(false);
-      return;
-    }
     setUniversalLoading(true);
     const timer = setTimeout(() => {
       window.nexusDesktop?.universalSearch?.({ query: trimmed, filter: 'all' })
         .then((res) => {
           setUniversalResults(res.results || []);
+          setUniversalErrors(res.errors || []);
         })
         .catch(() => {
           setUniversalResults([]);
+          setUniversalErrors([]);
         })
         .finally(() => setUniversalLoading(false));
-    }, 250);
+    }, trimmed ? 250 : 0);
     return () => clearTimeout(timer);
   }, [open, query]);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -679,6 +677,13 @@ export function CommandPalette({
                     </span>
                     {universalLoading && <Loader2 className="w-3 h-3 animate-spin text-[#666666]" />}
                   </div>
+                  {universalErrors
+                    .filter((e) => activeTab === 'all' || e.provider === activeTab)
+                    .map((err, i) => (
+                      <div key={i} className="px-2 py-1 mb-1 text-[11px] text-[#E57373]">
+                        {err.provider}: {err.message}
+                      </div>
+                    ))}
                   <div className="space-y-1">
                     {universalResults
                       .filter((r) => activeTab === 'all' || r.provider === activeTab)

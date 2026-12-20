@@ -2,9 +2,6 @@ const { PROVIDERS } = require('./registry.cjs');
 
 async function universalSearch(query, options = {}) {
   const cleanQuery = String(query || '').trim();
-  if (!cleanQuery) {
-    return { results: [], errors: [], connectedProviders: [] };
-  }
 
   const connected = PROVIDERS.filter((p) => p.getStatus().connected);
   const connectedProviders = connected.map((p) => p.metadata.id);

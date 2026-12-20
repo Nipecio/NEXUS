@@ -67,7 +67,7 @@ function getStatus() {
 
 async function search(query, { timeoutMs = 6000 } = {}) {
   const stored = tokenStore.getToken(metadata.id);
-  if (!stored?.accessToken) return [];
+  if (!stored?.accessToken || !query.trim()) return [];
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -79,9 +79,9 @@ async function search(query, { timeoutMs = 6000 } = {}) {
         signal: controller.signal,
       }
     );
-    if (!res.ok) return [];
+    if (!res.ok) throw new Error(`Slack HTTP ${res.status}`);
     const data = await res.json();
-    if (!data.ok) return [];
+    if (!data.ok) throw new Error(data.error || 'Slack search failed');
     return (data.messages?.matches || []).map((m) => ({
       provider: 'slack',
       title: m.text ? m.text.slice(0, 80) : 'Slack message',

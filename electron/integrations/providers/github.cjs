@@ -74,27 +74,34 @@ async function search(query, { timeoutMs = 6000 } = {}) {
   if (!stored?.accessToken) return [];
 
   const qLower = query.toLowerCase();
-  const issueQuery = stored.account ? `${query} involves:${stored.account}` : query;
-  const [repoRes, issueRes] = await Promise.allSettled([
+  const requests = [
     fetchWithTimeout(
       `${GITHUB_API}/user/repos?per_page=100&sort=updated&visibility=all&affiliation=owner,collaborator,organization_member`,
       stored.accessToken,
       timeoutMs
     ),
-    fetchWithTimeout(`${GITHUB_API}/search/issues?q=${encodeURIComponent(issueQuery)}&per_page=5`, stored.accessToken, timeoutMs),
-  ]);
+  ];
+  if (query.trim()) {
+    const issueQuery = stored.account ? `${query} involves:${stored.account}` : query;
+    requests.push(
+      fetchWithTimeout(`${GITHUB_API}/search/issues?q=${encodeURIComponent(issueQuery)}&per_page=5`, stored.accessToken, timeoutMs)
+    );
+  }
+  const [repoRes, issueRes] = await Promise.allSettled(requests);
 
   const results = [];
 
   if (repoRes.status === 'fulfilled' && repoRes.value.ok) {
     const repos = await repoRes.value.json();
     for (const repo of Array.isArray(repos) ? repos : []) {
-      const hay = `${repo.full_name || ''} ${repo.description || ''}`.toLowerCase();
-      if (!hay.includes(qLower)) continue;
+      if (qLower) {
+        const hay = `${repo.full_name || ''} ${repo.description || ''}`.toLowerCase();
+        if (!hay.includes(qLower)) continue;
+      }
       results.push({
         provider: 'github',
         title: repo.full_name,
-        description: repo.description || 'GitHub repository',
+        description: repo.description || (repo.private ? 'Private repository' : 'GitHub repository'),
         url: repo.html_url,
         resultType: 'code',
         updatedAt: repo.updated_at || null,
@@ -104,7 +111,7 @@ async function search(query, { timeoutMs = 6000 } = {}) {
     }
   }
 
-  if (issueRes.status === 'fulfilled' && issueRes.value.ok) {
+  if (issueRes && issueRes.status === 'fulfilled' && issueRes.value.ok) {
     const data = await issueRes.value.json();
     for (const issue of data.items || []) {
       results.push({

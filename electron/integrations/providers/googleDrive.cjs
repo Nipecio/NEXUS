@@ -72,8 +72,10 @@ async function search(query, { timeoutMs = 6000 } = {}) {
   const stored = tokenStore.getToken(metadata.id);
   if (!stored?.accessToken) return [];
 
-  const q = `name contains '${query.replace(/'/g, "\\'")}' and trashed = false`;
-  const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&pageSize=6&fields=files(id,name,mimeType,webViewLink,modifiedTime)`;
+  const q = query.trim()
+    ? `name contains '${query.replace(/'/g, "\\'")}' and trashed = false`
+    : 'trashed = false';
+  const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&orderBy=modifiedTime desc&pageSize=6&fields=files(id,name,mimeType,webViewLink,modifiedTime)`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {

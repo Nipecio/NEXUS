@@ -93,7 +93,7 @@ async function search(query, { timeoutMs = 6000 } = {}) {
         'Notion-Version': '2022-06-28',
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ query, page_size: 6 }),
+      body: JSON.stringify(query.trim() ? { query, page_size: 6 } : { page_size: 6 }),
       signal: controller.signal,
     });
     if (!res.ok) return [];
