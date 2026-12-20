@@ -2075,21 +2075,14 @@ const CUSTOM_MARKS: Record<string, (cls: string) => React.ReactNode> = {
     </svg>
   ),
   chatgpt: (cls) => (
-    <svg viewBox="0 0 24 24" className={cls} fill="none" aria-hidden="true">
-      <path
-        stroke="#FFFFFF"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M21 11.4a4.6 4.6 0 0 0-4-4.5 4.7 4.7 0 0 0-8.1-.7A4.6 4.6 0 0 0 3.2 12a4.6 4.6 0 0 0 4 4.5 4.7 4.7 0 0 0 8.1.7 4.6 4.6 0 0 0 5.7-5.8z"
-      />
-      <path
-        stroke="#10A37F"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        d="M9.5 8.5l5 3v5M14.5 8.5l-5 3v5"
-      />
-    </svg>
+    <img
+      src="https://www.google.com/s2/favicons?domain=chatgpt.com&sz=64"
+      alt="ChatGPT"
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      className={`${cls} rounded-[3px] object-contain`}
+    />
   ),
   canva: (cls) => (
     <svg viewBox="0 0 24 24" className={cls} aria-hidden="true">
@@ -2275,6 +2268,13 @@ function extractFaviconHost(url?: string): string | null {
   }
 }
 
+const KEY_TO_HOST: Record<string, string> = {};
+for (const [host, key] of HOST_TO_KEY) {
+  if (!KEY_TO_HOST[key]) {
+    KEY_TO_HOST[key] = host;
+  }
+}
+
 export function BrandLogo({
   slug,
   url,
@@ -2290,6 +2290,20 @@ export function BrandLogo({
 }) {
   const [failedHost, setFailedHost] = useState<string | null>(null);
   const key = resolveBrandKey(slug, url, name);
+  const faviconHost = extractFaviconHost(url) ?? (key ? KEY_TO_HOST[key] : null);
+  if (faviconHost && failedHost !== faviconHost) {
+    return (
+      <img
+        src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(faviconHost)}&sz=64`}
+        alt={name || faviconHost}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setFailedHost(faviconHost)}
+        className={`${className} shrink-0 rounded-[3px] object-contain`}
+      />
+    );
+  }
   if (key && CUSTOM_MARKS[key]) {
     return <>{CUSTOM_MARKS[key](`${className} shrink-0`)}</>;
   }
@@ -2306,20 +2320,6 @@ export function BrandLogo({
       >
         <path d={icon.path} />
       </svg>
-    );
-  }
-  const faviconHost = extractFaviconHost(url);
-  if (faviconHost && failedHost !== faviconHost) {
-    return (
-      <img
-        src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(faviconHost)}&sz=64`}
-        alt={name || faviconHost}
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onError={() => setFailedHost(faviconHost)}
-        className={`${className} shrink-0 rounded-[3px] object-contain`}
-      />
     );
   }
   return <WorkspaceIcon name={fallbackIcon || 'globe'} className={`${className} text-white shrink-0`} />;
