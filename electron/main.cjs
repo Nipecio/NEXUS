@@ -1,4 +1,6 @@
-const { app, BrowserWindow, nativeImage, nativeTheme, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, nativeImage, nativeTheme, shell } = require('electron');
+const { execFile } = require('node:child_process');
+const fs = require('node:fs');
 const path = require('node:path');
 
 const PROD_URL = process.env.NEXUS_APP_URL || 'https://nexus-xi-coral-98.vercel.app';
@@ -24,6 +26,137 @@ function isSameOrigin(targetUrl, baseUrl) {
     return false;
   }
 }
+
+const APP_PROTOCOLS = {
+  discord: 'discord',
+  slack: 'slack',
+  figma: 'figma',
+  notion: 'notion',
+  spotify: 'spotify',
+  vscode: 'vscode',
+  'visual-studio-code': 'vscode',
+  obsidian: 'obsidian',
+  zoom: 'zoommtg',
+  telegram: 'tg',
+  whatsapp: 'whatsapp',
+  steam: 'steam',
+  linear: 'linear',
+  teams: 'msteams',
+  'microsoft-teams': 'msteams',
+  cursor: 'cursor',
+  postman: 'postman',
+};
+
+const APP_ALIASES = {
+  vscode: ['visual studio code', 'vs code'],
+  'visual-studio-code': ['visual studio code', 'vs code'],
+  teams: ['microsoft teams', 'teams'],
+  'microsoft-teams': ['microsoft teams'],
+  chatgpt: ['chatgpt'],
+  claude: ['claude'],
+  github: ['github desktop'],
+};
+
+function normalizeAppToken(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/\.lnk$/i, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function collectShortcuts(dir, out = []) {
+  if (!dir || !fs.existsSync(dir)) return out;
+  let entries = [];
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      collectShortcuts(full, out);
+    } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.lnk')) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+function findWindowsShortcut(name, slug) {
+  if (process.platform !== 'win32') return null;
+  const candidates = new Set();
+  if (name) candidates.add(normalizeAppToken(name));
+  if (slug) {
+    candidates.add(normalizeAppToken(slug));
+    for (const alias of APP_ALIASES[slug] || []) {
+      candidates.add(normalizeAppToken(alias));
+    }
+  }
+  candidates.delete('');
+  if (candidates.size === 0) return null;
+
+  const dirs = [
+    path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs'),
+    path.join(process.env.ProgramData || 'C:\\ProgramData', 'Microsoft', 'Windows', 'Start Menu', 'Programs'),
+  ];
+  const shortcuts = dirs.flatMap((d) => collectShortcuts(d));
+
+  for (const shortcutPath of shortcuts) {
+    const base = normalizeAppToken(path.basename(shortcutPath));
+    if (candidates.has(base)) return shortcutPath;
+  }
+  for (const shortcutPath of shortcuts) {
+    const base = normalizeAppToken(path.basename(shortcutPath));
+    for (const candidate of candidates) {
+      if (candidate.length >= 4 && (base === candidate || base.startsWith(`${candidate} `))) {
+        return shortcutPath;
+      }
+    }
+  }
+  return null;
+}
+
+function isProtocolRegisteredWindows(scheme) {
+  return new Promise((resolve) => {
+    execFile('reg.exe', ['query', `HKCR\\${scheme}`], { windowsHide: true }, (err) => {
+      resolve(!err);
+    });
+  });
+}
+
+ipcMain.handle('nexus:launch-app', async (_event, payload = {}) => {
+  const { url, name, slug } = payload || {};
+
+  // 1. Try installed Windows Start Menu shortcut (.lnk)
+  const shortcut = findWindowsShortcut(name, slug);
+  if (shortcut) {
+    const errMsg = await shell.openPath(shortcut);
+    if (!errMsg) {
+      return { ok: true, mode: 'desktop-shortcut' };
+    }
+  }
+
+  // 2. Try registered desktop protocol URI (e.g. discord://, figma://, spotify://)
+  const key = (slug || normalizeAppToken(name).replace(/\s+/g, '-')).toLowerCase();
+  const scheme = APP_PROTOCOLS[key];
+  if (scheme && process.platform === 'win32') {
+    const registered = await isProtocolRegisteredWindows(scheme);
+    if (registered) {
+      await shell.openExternal(`${scheme}://`);
+      return { ok: true, mode: 'desktop-protocol' };
+    }
+  }
+
+  // 3. Fallback to opening the website in the default browser
+  if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+    await shell.openExternal(url);
+    return { ok: true, mode: 'browser' };
+  }
+
+  return { ok: false };
+});
 
 function createWindow() {
   const targetUrl = isDev ? DEV_URL : PROD_URL;

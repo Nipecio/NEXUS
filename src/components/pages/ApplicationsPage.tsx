@@ -99,7 +99,7 @@ export function ApplicationsPage({
   );
 
   const handleOpen = (app: ApplicationItem) => {
-    const ok = openExternalUrl(app.url);
+    const ok = openExternalUrl(app.url, { name: app.name, slug: app.brandSlug, isApp: true });
     if (!ok) {
       pushToast('Invalid URL', 'Update this application link before opening.', 'error');
       return;

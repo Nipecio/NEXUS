@@ -237,9 +237,28 @@ export function extractDomain(raw: string): string {
   }
 }
 
-export function openExternalUrl(raw: string): boolean {
+interface NexusDesktopBridge {
+  isElectron?: boolean;
+  launchApp?: (payload: { url?: string; name?: string; slug?: string }) => Promise<{ ok: boolean }>;
+}
+
+export function openExternalUrl(
+  raw: string,
+  meta?: { name?: string; slug?: string; isApp?: boolean }
+): boolean {
   const safe = sanitizeExternalUrl(raw);
   if (!safe) return false;
+
+  const desktop =
+    typeof window !== 'undefined'
+      ? (window as unknown as { nexusDesktop?: NexusDesktopBridge }).nexusDesktop
+      : undefined;
+
+  if (meta?.isApp && desktop?.launchApp) {
+    void desktop.launchApp({ url: safe, name: meta.name, slug: meta.slug });
+    return true;
+  }
+
   const anchor = document.createElement('a');
   anchor.href = safe;
   anchor.target = '_blank';

@@ -307,7 +307,7 @@ export function CommandPalette({
             />
           ),
           onSelect: () => {
-            openExternalUrl(app.url);
+            openExternalUrl(app.url, { name: app.name, slug: app.brandSlug, isApp: true });
             recordAccess({
               entityType: 'application',
               entityId: app.id,

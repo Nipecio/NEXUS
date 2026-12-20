@@ -573,7 +573,7 @@ export function CollectionsPage({
                         <div
                           key={app.id}
                           onClick={() => {
-                            openExternalUrl(app.url);
+                            openExternalUrl(app.url, { name: app.name, slug: app.brandSlug, isApp: true });
                             recordAccess({
                               entityType: 'application',
                               entityId: app.id,
