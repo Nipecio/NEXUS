@@ -73,18 +73,20 @@ async function search(query, { timeoutMs = 6000 } = {}) {
   const stored = tokenStore.getToken(metadata.id);
   if (!stored?.accessToken) return [];
 
-  const repoQuery = stored.account ? `${query} user:${stored.account}` : query;
+  const qLower = query.toLowerCase();
   const issueQuery = stored.account ? `${query} involves:${stored.account}` : query;
   const [repoRes, issueRes] = await Promise.allSettled([
-    fetchWithTimeout(`${GITHUB_API}/search/repositories?q=${encodeURIComponent(repoQuery)}&per_page=5`, stored.accessToken, timeoutMs),
+    fetchWithTimeout(`${GITHUB_API}/user/repos?per_page=100&sort=updated`, stored.accessToken, timeoutMs),
     fetchWithTimeout(`${GITHUB_API}/search/issues?q=${encodeURIComponent(issueQuery)}&per_page=5`, stored.accessToken, timeoutMs),
   ]);
 
   const results = [];
 
   if (repoRes.status === 'fulfilled' && repoRes.value.ok) {
-    const data = await repoRes.value.json();
-    for (const repo of data.items || []) {
+    const repos = await repoRes.value.json();
+    for (const repo of Array.isArray(repos) ? repos : []) {
+      const hay = `${repo.full_name || ''} ${repo.description || ''}`.toLowerCase();
+      if (!hay.includes(qLower)) continue;
       results.push({
         provider: 'github',
         title: repo.full_name,
@@ -94,6 +96,7 @@ async function search(query, { timeoutMs = 6000 } = {}) {
         updatedAt: repo.updated_at || null,
         icon: 'github',
       });
+      if (results.length >= 6) break;
     }
   }
 

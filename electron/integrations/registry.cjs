@@ -1,41 +1,8 @@
 const github = require('./providers/github.cjs');
-const { createOAuthStubProvider } = require('./providers/oauthAdapter.cjs');
-
-const googleDrive = createOAuthStubProvider({
-  id: 'google-drive',
-  name: 'Google Drive',
-  description: 'Search documents, spreadsheets, PDFs, and shared files.',
-  permissions: 'Read-only metadata and file search (drive.metadata.readonly).',
-  envClientIdKey: 'GOOGLE_CLIENT_ID',
-  resultType: 'files',
-});
-
-const notion = createOAuthStubProvider({
-  id: 'notion',
-  name: 'Notion',
-  description: 'Search workspace pages, databases, and notes.',
-  permissions: 'Read-only access to pages and databases you share with NEXUS.',
-  envClientIdKey: 'NOTION_CLIENT_ID',
-  resultType: 'documents',
-});
-
-const gmail = createOAuthStubProvider({
-  id: 'gmail',
-  name: 'Gmail',
-  description: 'Search email threads, subjects, and senders.',
-  permissions: 'Read-only email search (gmail.readonly).',
-  envClientIdKey: 'GOOGLE_CLIENT_ID',
-  resultType: 'emails',
-});
-
-const slack = createOAuthStubProvider({
-  id: 'slack',
-  name: 'Slack',
-  description: 'Search messages, channels, and shared threads.',
-  permissions: 'Read-only message search (search:read).',
-  envClientIdKey: 'SLACK_ID',
-  resultType: 'messages',
-});
+const googleDrive = require('./providers/googleDrive.cjs');
+const notion = require('./providers/notion.cjs');
+const gmail = require('./providers/gmail.cjs');
+const slack = require('./providers/slack.cjs');
 
 const PROVIDERS = [github, googleDrive, notion, gmail, slack];
 const PROVIDER_MAP = new Map(PROVIDERS.map((p) => [p.metadata.id, p]));
