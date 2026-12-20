@@ -225,8 +225,21 @@ function NexusWorkspaceShell({
   const displayName =
     data.preferences.displayName || deriveDisplayName(user.email, user.user_metadata?.name);
 
+  const isElectron =
+    typeof window !== 'undefined' &&
+    Boolean((window as unknown as { nexusDesktop?: { isElectron?: boolean } }).nexusDesktop?.isElectron);
+
   return (
-    <div className="h-screen w-full bg-black text-white flex overflow-hidden">
+    <div className="h-screen w-full bg-black text-white flex flex-col overflow-hidden">
+      {isElectron && (
+        <div
+          className="h-8 shrink-0 bg-black border-b border-zinc-900/80 flex items-center px-3.5 text-[11px] font-medium tracking-wide text-zinc-500 select-none"
+          style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
+        >
+          NEXUS
+        </div>
+      )}
+      <div className="flex-1 min-h-0 w-full flex overflow-hidden">
       <Sidebar
         route={route}
         activeCollectionId={activeCollectionId}
@@ -605,6 +618,7 @@ function NexusWorkspaceShell({
           pushToast('Workspace reset', 'All local items have been cleared.');
         }}
       />
+      </div>
     </div>
   );
 }

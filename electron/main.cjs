@@ -35,8 +35,13 @@ function createWindow() {
     minWidth: 960,
     minHeight: 640,
     title: 'NEXUS',
-    frame: false,
-    backgroundColor: '#09090b',
+    titleBarStyle: 'hidden',
+    titleBarOverlay: {
+      color: '#000000',
+      symbolColor: '#a1a1aa',
+      height: 32,
+    },
+    backgroundColor: '#000000',
     autoHideMenuBar: true,
     icon: appIcon,
     webPreferences: {
