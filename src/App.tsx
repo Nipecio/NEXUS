@@ -625,7 +625,8 @@ function NexusWorkspaceShell({
 
 /* ---------- Root Auth Gate ---------- */
 
-const DESKTOP_DOWNLOAD_URL = 'https://github.com/Nipecio/NEXUS/releases/latest';
+const DESKTOP_DOWNLOAD_URL =
+  'https://github.com/Nipecio/NEXUS/releases/latest/download/NEXUS.Setup.0.0.0.exe';
 
 function DesktopOnlyScreen({
   title,
