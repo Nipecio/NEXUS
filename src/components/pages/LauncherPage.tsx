@@ -241,13 +241,6 @@ export function LauncherPage({
           <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-white">
             Project Launcher
           </h1>
-          <p className="mt-1 text-[13px] text-[#888888]">
-            Open every website in a project together with one click.{' '}
-            <span className="tabular-nums text-[#666666]">
-              {workspaceProjects.length} {workspaceProjects.length === 1 ? 'project' : 'projects'} ·{' '}
-              {totalLaunchableSites} {totalLaunchableSites === 1 ? 'site' : 'sites'}
-            </span>
-          </p>
         </div>
         <Button variant="primary" size="sm" onClick={onNewProject}>
           <Plus className="w-3.5 h-3.5" />

@@ -194,12 +194,6 @@ export function ApplicationsPage({
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#1C1C1C]">
         <div>
           <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-white">Applications</h1>
-          <p className="mt-1 text-[13px] text-[#888888]">
-            Launch saved tools or add from {POPULAR_APPS_CATALOG.length} popular apps.{' '}
-            <span className="tabular-nums text-[#666666]">
-              {workspaceApplications.length} saved
-            </span>
-          </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">

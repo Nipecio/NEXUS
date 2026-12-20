@@ -252,12 +252,12 @@ export function CollectionsPage({
             </h1>
           </div>
 
-          <p className="mt-1 text-[13px] text-[#888888]">
-            {activeCollection
-              ? activeCollection.description ||
-                `${getCollectionItemCount(activeCollection.id, true)} total items including nested collections.`
-              : `Organize resources into unlimited nested collections. ${workspaceCollections.length} total.`}
-          </p>
+          {activeCollection && (
+            <p className="mt-1 text-[13px] text-[#888888]">
+              {activeCollection.description ||
+                `${getCollectionItemCount(activeCollection.id, true)} total items including nested collections.`}
+            </p>
+          )}
         </div>
 
         <div className="flex items-center gap-2 shrink-0">

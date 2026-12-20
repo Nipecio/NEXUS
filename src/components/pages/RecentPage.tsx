@@ -49,10 +49,6 @@ export function RecentPage({
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#1C1C1C]">
         <div>
           <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-white">Recent</h1>
-          <p className="mt-1 text-[13px] text-[#888888]">
-            Chronological history of items opened in this workspace.{' '}
-            <span className="tabular-nums text-[#666666]">{workspaceRecent.length} entries</span>
-          </p>
         </div>
         {workspaceRecent.length > 0 && (
           <Button

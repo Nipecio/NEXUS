@@ -941,11 +941,6 @@ export function AuthPage({
             </AnimatePresence>
           </div>
 
-          {/* Quiet Footer */}
-          <div className="flex items-center justify-between text-[12px] text-[#666666]">
-            <span>Personal workspace</span>
-            <span>End-to-end verified auth</span>
-          </div>
         </motion.section>
 
         {/* Branding Panel — Slides from RIGHT (100%) to LEFT (0%) on Sign up */}
@@ -974,13 +969,6 @@ export function AuthPage({
             </p>
           </div>
 
-          <div className="flex items-center gap-6 text-[12px] text-[#666666] border-t border-[#1C1C1C] pt-5">
-            <span>Nested organization</span>
-            <span aria-hidden="true">·</span>
-            <span>Instant command search</span>
-            <span aria-hidden="true">·</span>
-            <span>Keyboard first</span>
-          </div>
         </motion.aside>
       </div>
 
