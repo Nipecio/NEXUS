@@ -54,8 +54,7 @@
     ],
     "win": {
       "target": "nsis",
-      "icon": "electron/icon.png",
-      "signAndEditExecutable": false
+      "icon": "electron/icon.png"
     },
     "mac": {
       "target": "dmg",
