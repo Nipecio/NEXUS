@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { Session, User } from '@supabase/supabase-js';
-import { ExternalLink, Menu, Search } from 'lucide-react';
+import { Download, ExternalLink, Menu, Search } from 'lucide-react';
 import type {
   AiHubTab,
   ApplicationItem,
@@ -625,12 +625,16 @@ function NexusWorkspaceShell({
 
 /* ---------- Root Auth Gate ---------- */
 
+const DESKTOP_DOWNLOAD_URL = 'https://github.com/Nipecio/NEXUS/releases/latest';
+
 function DesktopOnlyScreen({
   title,
   message,
+  showDownload = true,
 }: {
   title: string;
   message: string;
+  showDownload?: boolean;
 }) {
   return (
     <div className="min-h-screen w-full bg-black text-white flex items-center justify-center px-6">
@@ -641,6 +645,17 @@ function DesktopOnlyScreen({
         </div>
         <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-white">{title}</h1>
         <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#A1A1A1]">{message}</p>
+        {showDownload && (
+          <a
+            href={DESKTOP_DOWNLOAD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex items-center justify-center gap-2 rounded-md bg-white px-4 py-2.5 text-[13px] font-semibold text-black hover:bg-zinc-200 transition-colors"
+          >
+            <Download className="w-4 h-4" />
+            Download for Windows
+          </a>
+        )}
       </div>
     </div>
   );
