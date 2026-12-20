@@ -124,13 +124,10 @@ export function HomePage({
   onDeleteWorkspace,
 }: HomePageProps) {
   const {
-    data,
     activeWorkspace,
     workspaceApplications,
     workspaceBookmarks,
     workspaceRecent,
-    switchWorkspace,
-    renameWorkspace,
     createApplication,
     toggleApplicationFavorite,
     reorderApplications,
@@ -144,7 +141,6 @@ export function HomePage({
   const [draggedAppId, setDraggedAppId] = useState<string | null>(null);
   const [dragOverAppId, setDragOverAppId] = useState<string | null>(null);
   const [renamingAppId, setRenamingAppId] = useState<string | null>(null);
-  const [renamingWsId, setRenamingWsId] = useState<string | null>(null);
 
   // Productivity widgets state (persisted locally)
   const [widgets, setWidgets] = useState<DashboardWidgetConfig[]>(loadWidgets);
@@ -198,15 +194,6 @@ export function HomePage({
         a.url.toLowerCase().includes(q)
     );
   }, [workspaceApplications, searchQuery]);
-
-  const orderedWorkspaces = useMemo(() => {
-    const list = [...data.workspaces].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-    if (!searchQuery.trim()) return list;
-    const q = searchQuery.toLowerCase();
-    return list.filter(
-      (w) => w.name.toLowerCase().includes(q) || (w.description || '').toLowerCase().includes(q)
-    );
-  }, [data.workspaces, searchQuery]);
 
   const recentItems = useMemo(() => {
     return workspaceRecent.slice(0, 6);
@@ -577,7 +564,7 @@ export function HomePage({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Small search input */}
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-[#52525B] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -591,7 +578,7 @@ export function HomePage({
                 }
               }}
               placeholder="Search anything..."
-              className="h-8 w-48 sm:w-56 pl-8 pr-3 rounded-md bg-[#0A0A0A] border border-[#1E1E1E] text-[12.5px] text-white placeholder:text-[#52525B] focus:outline-none focus:border-[#3F3F46] transition-colors"
+              className="h-8 w-44 sm:w-52 pl-8 pr-3 rounded-md bg-[#0A0A0A] border border-[#1E1E1E] text-[12.5px] text-white placeholder:text-[#52525B] focus:outline-none focus:border-[#3F3F46] transition-colors"
             />
           </div>
 
@@ -599,8 +586,8 @@ export function HomePage({
           <DropdownMenu
             align="right"
             trigger={({ toggle }) => (
-              <Button variant="secondary" size="sm" onClick={toggle}>
-                <Sparkles className="w-3.5 h-3.5" />
+              <Button variant="secondary" size="sm" onClick={toggle} className="whitespace-nowrap shrink-0">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 Quick Actions
               </Button>
             )}
@@ -640,8 +627,8 @@ export function HomePage({
 
           {/* Quick Action: Create Workspace */}
           {onNewWorkspace && (
-            <Button variant="primary" size="sm" onClick={onNewWorkspace}>
-              <Plus className="w-3.5 h-3.5" />
+            <Button variant="primary" size="sm" onClick={onNewWorkspace} className="whitespace-nowrap shrink-0">
+              <Plus className="w-3.5 h-3.5 shrink-0" />
               New Workspace
             </Button>
           )}
@@ -867,133 +854,7 @@ export function HomePage({
         )}
       </section>
 
-      {/* 3. YOUR WORKSPACES */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <h2 className="text-[13px] font-medium text-[#D4D4D8]">Your Workspaces</h2>
-            <span className="text-[11.5px] text-[#52525B] font-mono">
-              {orderedWorkspaces.length}
-            </span>
-          </div>
-          {onNewWorkspace && (
-            <Button variant="secondary" size="sm" onClick={onNewWorkspace}>
-              <Plus className="w-3.5 h-3.5" />
-              Create Workspace
-            </Button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {orderedWorkspaces.map((ws) => {
-            const appCount = data.applications.filter((a) => a.workspaceId === ws.id).length;
-            const isActive = ws.id === activeWorkspace.id;
-            return (
-              <div
-                key={ws.id}
-                onClick={() => {
-                  switchWorkspace(ws.id);
-                  onNavigate('applications');
-                }}
-                className={`group rounded-lg bg-[#0A0A0A] border p-4 transition-all duration-150 cursor-pointer flex flex-col justify-between gap-3 ${
-                  isActive
-                    ? 'border-[#3F3F46] bg-[#0F0F0F]'
-                    : 'border-[#1C1C1C] hover:border-[#2E2E2E] hover:bg-[#0E0E0E]'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-md bg-[#141414] border border-[#222222] flex items-center justify-center shrink-0">
-                      <WorkspaceIcon name={ws.icon} className="w-4 h-4 text-[#D4D4D8]" />
-                    </div>
-                    <div className="min-w-0">
-                      {renamingWsId === ws.id ? (
-                        <div onClick={(e) => e.stopPropagation()}>
-                          <InlineRename
-                            value={ws.name}
-                            editing
-                            onSave={(val) => {
-                              renameWorkspace(ws.id, val);
-                              setRenamingWsId(null);
-                            }}
-                            onCancel={() => setRenamingWsId(null)}
-                          />
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-[13.5px] font-medium text-white truncate">
-                            {ws.name}
-                          </h3>
-                          {isActive && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#18181B] text-[#A1A1AA] border border-[#27272A]">
-                              Active
-                            </span>
-                          )}
-                        </div>
-                      )}
-                      <p className="text-[12px] text-[#71717A] truncate mt-0.5">
-                        {ws.description || `${appCount} saved ${appCount === 1 ? 'app' : 'apps'}`}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div onClick={(e) => e.stopPropagation()}>
-                    <DropdownMenu
-                      align="right"
-                      trigger={({ toggle }) => (
-                        <IconButton label="Workspace options" size="sm" onClick={toggle}>
-                          <MoreHorizontal className="w-4 h-4" />
-                        </IconButton>
-                      )}
-                      items={[
-                        {
-                          id: 'ws-open',
-                          label: 'Open Workspace',
-                          icon: 'open',
-                          onSelect: () => {
-                            switchWorkspace(ws.id);
-                            onNavigate('applications');
-                          },
-                        },
-                        {
-                          id: 'ws-rename',
-                          label: 'Rename',
-                          icon: 'edit',
-                          onSelect: () => setRenamingWsId(ws.id),
-                        },
-                        ...(data.workspaces.length > 1 && onDeleteWorkspace
-                          ? [
-                              {
-                                id: 'ws-delete',
-                                label: 'Delete Workspace',
-                                icon: 'trash' as const,
-                                danger: true,
-                                onSelect: () => onDeleteWorkspace(ws),
-                              },
-                            ]
-                          : []),
-                      ]}
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between pt-2 border-t border-[#161616] text-[11.5px] text-[#52525B]">
-                  <span>
-                    {ws.lastOpenedAt
-                      ? `Opened ${formatRelativeTime(ws.lastOpenedAt)}`
-                      : `Created ${formatRelativeTime(ws.createdAt)}`}
-                  </span>
-                  <span className="text-[#A1A1AA] group-hover:text-white transition-colors font-medium">
-                    Launch →
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 4. PRODUCTIVITY WIDGETS */}
+      {/* 3. PRODUCTIVITY WIDGETS */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[13px] font-medium text-[#D4D4D8]">Productivity Widgets</h2>
