@@ -602,7 +602,7 @@ export function CommandPalette({
             exit={{ opacity: 0, scale: 0.98, y: -4 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             onKeyDown={handleKeyDown}
-            className="relative w-full max-w-[580px] rounded-lg bg-[#0D0D0D] border border-[#1C1C1C] shadow-[0_24px_72px_rgba(0,0,0,0.9)] overflow-hidden"
+            className="relative w-full max-w-[580px] max-h-[82vh] flex flex-col rounded-lg bg-[#0D0D0D] border border-[#1C1C1C] shadow-[0_24px_72px_rgba(0,0,0,0.9)] overflow-hidden"
           >
             {/* Input Header */}
             <div className="flex items-center gap-2.5 px-4 h-12 border-b border-[#1C1C1C]">

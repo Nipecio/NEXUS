@@ -73,10 +73,11 @@ async function search(query, { timeoutMs = 6000 } = {}) {
   const stored = tokenStore.getToken(metadata.id);
   if (!stored?.accessToken) return [];
 
-  const q = encodeURIComponent(query);
+  const repoQuery = stored.account ? `${query} user:${stored.account}` : query;
+  const issueQuery = stored.account ? `${query} involves:${stored.account}` : query;
   const [repoRes, issueRes] = await Promise.allSettled([
-    fetchWithTimeout(`${GITHUB_API}/search/repositories?q=${q}&per_page=5`, stored.accessToken, timeoutMs),
-    fetchWithTimeout(`${GITHUB_API}/search/issues?q=${q}&per_page=5`, stored.accessToken, timeoutMs),
+    fetchWithTimeout(`${GITHUB_API}/search/repositories?q=${encodeURIComponent(repoQuery)}&per_page=5`, stored.accessToken, timeoutMs),
+    fetchWithTimeout(`${GITHUB_API}/search/issues?q=${encodeURIComponent(issueQuery)}&per_page=5`, stored.accessToken, timeoutMs),
   ]);
 
   const results = [];

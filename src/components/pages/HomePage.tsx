@@ -782,16 +782,13 @@ export function HomePage({
                 >
                   <div className="flex items-start justify-between gap-2 mb-2.5">
                     <div className="w-8 h-8 rounded-md bg-[#141414] border border-[#222222] flex items-center justify-center shrink-0">
-                      {app.brandSlug && hasBrandLogo(app.brandSlug) ? (
-                        <BrandLogo
-                          slug={app.brandSlug}
-                          name={app.name}
-                          fallbackIcon={app.icon}
-                          className="w-4 h-4"
-                        />
-                      ) : (
-                        <WorkspaceIcon name={app.icon} className="w-4 h-4 text-[#A1A1AA]" />
-                      )}
+                      <BrandLogo
+                        slug={app.brandSlug}
+                        url={app.url}
+                        name={app.name}
+                        fallbackIcon={app.icon}
+                        className="w-4 h-4"
+                      />
                     </div>
                     <div
                       className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
