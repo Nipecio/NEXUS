@@ -688,9 +688,12 @@ export function CommandPalette({
                       className="w-full flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-md hover:bg-[#141414] text-left transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-[#141414] border border-[#222222] text-[#A1A1AA] shrink-0">
-                          {item.provider}
-                        </span>
+                        <BrandLogo
+                          slug={item.provider === 'google-drive' ? 'googledrive' : item.provider}
+                          url={item.url}
+                          name={item.provider}
+                          className="w-4 h-4 shrink-0"
+                        />
                         <div className="min-w-0">
                           <div className="text-[12.5px] text-white truncate">{item.title}</div>
                           <div className="text-[11px] text-[#666666] truncate">{item.description}</div>

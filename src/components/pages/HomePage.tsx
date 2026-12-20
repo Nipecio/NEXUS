@@ -467,7 +467,14 @@ export function HomePage({
                   onClick={() => handleLaunchWebsite(site.url, site.id, site.title)}
                   className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md hover:bg-[#141414] text-left transition-colors cursor-pointer"
                 >
-                  <span className="text-[12.5px] text-[#D4D4D8] truncate">{site.title}</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <BrandLogo
+                      url={site.url}
+                      name={site.title}
+                      className="w-4 h-4 shrink-0"
+                    />
+                    <span className="text-[12.5px] text-[#D4D4D8] truncate">{site.title}</span>
+                  </div>
                   <span className="text-[11px] text-[#52525B] shrink-0">
                     {extractDomain(site.url)}
                   </span>
@@ -540,7 +547,16 @@ export function HomePage({
                 onClick={() => handleLaunchApp(app)}
                 className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md hover:bg-[#141414] text-left transition-colors cursor-pointer"
               >
-                <span className="text-[12.5px] text-[#D4D4D8] truncate">{app.name}</span>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <BrandLogo
+                    slug={app.brandSlug}
+                    url={app.url}
+                    name={app.name}
+                    fallbackIcon={app.icon}
+                    className="w-4 h-4 shrink-0"
+                  />
+                  <span className="text-[12.5px] text-[#D4D4D8] truncate">{app.name}</span>
+                </div>
                 <ExternalLink className="w-3 h-3 text-[#52525B] shrink-0" />
               </button>
             ))}
@@ -929,7 +945,9 @@ export function HomePage({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="text-[#71717A] shrink-0">
-                    {item.entityType === 'file' ? (
+                    {item.url ? (
+                      <BrandLogo url={item.url} name={item.title} className="w-4 h-4" />
+                    ) : item.entityType === 'file' ? (
                       <FileText className="w-3.5 h-3.5" />
                     ) : item.entityType === 'bookmark' ? (
                       <Bookmark className="w-3.5 h-3.5" />
