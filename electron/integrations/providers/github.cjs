@@ -1,4 +1,4 @@
-const tokenStore = require('./tokenStore.cjs');
+const tokenStore = require('../tokenStore.cjs');
 
 const GITHUB_API = 'https://api.github.com';
 
