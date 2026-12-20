@@ -2,6 +2,8 @@ const { app, BrowserWindow, dialog, ipcMain, nativeImage, nativeTheme, shell } =
 const { execFile } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { listIntegrations, getProvider } = require('./integrations/registry.cjs');
+const { universalSearch } = require('./integrations/searchService.cjs');
 
 const PROD_URL = process.env.NEXUS_APP_URL || 'https://nexus-xi-coral-98.vercel.app';
 const DEV_URL = process.env.NEXUS_DEV_URL || 'http://localhost:3000';
@@ -203,6 +205,30 @@ ipcMain.handle('nexus:open-external', async (_event, url) => {
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'Failed to open URL' };
   }
+});
+
+ipcMain.handle('nexus:integrations-list', async () => {
+  return listIntegrations();
+});
+
+ipcMain.handle('nexus:integrations-connect', async (_event, payload = {}) => {
+  const provider = getProvider(payload.providerId);
+  if (!provider) {
+    return { ok: false, error: 'Unknown integration provider.' };
+  }
+  return provider.connect(payload);
+});
+
+ipcMain.handle('nexus:integrations-disconnect', async (_event, providerId) => {
+  const provider = getProvider(providerId);
+  if (!provider) {
+    return { ok: false, error: 'Unknown integration provider.' };
+  }
+  return provider.disconnect();
+});
+
+ipcMain.handle('nexus:universal-search', async (_event, payload = {}) => {
+  return universalSearch(payload.query, { filter: payload.filter });
 });
 
 function createWindow() {

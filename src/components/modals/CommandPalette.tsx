@@ -17,7 +17,7 @@ import {
   Settings,
   Sparkles,
 } from 'lucide-react';
-import type { AiSearchResponse, NavRoute } from '../../types/nexus';
+import type { AiSearchResponse, NavRoute, UniversalSearchFilter, UniversalSearchResult } from '../../types/nexus';
 import { useWorkspace } from '../../lib/workspaceStore';
 import { buildWorkspaceSnapshot, runAiNaturalSearch } from '../../lib/aiClient';
 import { extractDomain, openExternalUrl, openMultipleExternalUrls } from '../../lib/supabase';
@@ -78,6 +78,39 @@ export function CommandPalette({
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiResponse, setAiResponse] = useState<AiSearchResponse | null>(null);
+  const [universalFilter, setUniversalFilter] = useState<UniversalSearchFilter>('all');
+  const [universalLoading, setUniversalLoading] = useState(false);
+  const [universalResults, setUniversalResults] = useState<UniversalSearchResult[]>([]);
+  const [connectedProviders, setConnectedProviders] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    window.nexusDesktop?.listIntegrations?.()
+      .then((list) => setConnectedProviders(list.filter((i) => i.connected).map((i) => i.name)))
+      .catch(() => {});
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !window.nexusDesktop?.universalSearch) return;
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      setUniversalResults([]);
+      setUniversalLoading(false);
+      return;
+    }
+    setUniversalLoading(true);
+    const timer = setTimeout(() => {
+      window.nexusDesktop?.universalSearch?.({ query: trimmed, filter: universalFilter })
+        .then((res) => {
+          setUniversalResults(res.results || []);
+        })
+        .catch(() => {
+          setUniversalResults([]);
+        })
+        .finally(() => setUniversalLoading(false));
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [open, query, universalFilter]);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -584,7 +617,7 @@ export function CommandPalette({
                     setAiError(null);
                   }
                 }}
-                placeholder="Search or ask in plain language..."
+                placeholder="Search apps, files, or connected services..."
                 className="flex-1 bg-transparent text-[13.5px] text-white placeholder-[#555555] focus:outline-none"
               />
               {query.trim().length > 1 && (
@@ -606,6 +639,73 @@ export function CommandPalette({
                 ESC
               </kbd>
             </div>
+
+            {/* Universal Search Filters & Connected Services */}
+            <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-[#161616] bg-[#080808]">
+              <div className="flex items-center gap-1 overflow-x-auto">
+                {(['all', 'files', 'emails', 'documents', 'messages', 'code'] as UniversalSearchFilter[]).map(
+                  (f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setUniversalFilter(f)}
+                      className={`px-2 py-0.5 rounded text-[11px] capitalize transition-colors cursor-pointer ${
+                        universalFilter === f
+                          ? 'bg-white text-black font-medium'
+                          : 'text-[#71717A] hover:text-white hover:bg-[#141414]'
+                      }`}
+                    >
+                      {f}
+                    </button>
+                  )
+                )}
+              </div>
+              <span className="text-[10.5px] text-[#52525B] shrink-0">
+                {connectedProviders.length > 0
+                  ? `Connected: ${connectedProviders.join(', ')}`
+                  : 'No services connected'}
+              </span>
+            </div>
+
+            {/* Universal Search Results */}
+            {(universalLoading || universalResults.length > 0) && (
+              <div className="border-b border-[#161616] bg-[#090909] px-3 py-2 max-h-[220px] overflow-y-auto">
+                <div className="flex items-center justify-between px-1 mb-1.5">
+                  <span className="text-[10.5px] font-medium uppercase tracking-wider text-[#666666]">
+                    Connected Services
+                  </span>
+                  {universalLoading && <Loader2 className="w-3 h-3 animate-spin text-[#666666]" />}
+                </div>
+                <div className="space-y-1">
+                  {universalResults.map((item, i) => (
+                    <button
+                      key={`${item.provider}-${i}`}
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        openExternalUrl(item.url);
+                      }}
+                      className="w-full flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-md hover:bg-[#141414] text-left transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-[#141414] border border-[#222222] text-[#A1A1AA] shrink-0">
+                          {item.provider}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[12.5px] text-white truncate">{item.title}</div>
+                          <div className="text-[11px] text-[#666666] truncate">{item.description}</div>
+                        </div>
+                      </div>
+                      {item.updatedAt && (
+                        <span className="text-[10.5px] text-[#52525B] shrink-0">
+                          {new Date(item.updatedAt).toLocaleDateString()}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* AI Search Results Mode */}
             {(aiLoading || aiError || aiResponse) && (

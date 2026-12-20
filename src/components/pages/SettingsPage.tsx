@@ -9,7 +9,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
-import type { Workspace } from '../../types/nexus';
+import type { IntegrationStatus, Workspace } from '../../types/nexus';
 import { useWorkspace } from '../../lib/workspaceStore';
 import { WorkspaceIcon } from '../../lib/icons';
 import { BrandLogo, hasBrandLogo } from '../ui/BrandLogo';
@@ -42,6 +42,54 @@ export function SettingsPage({
   const [wsName, setWsName] = useState(activeWorkspace.name);
   const [sendingReset, setSendingReset] = useState(false);
   const [resetSent, setResetSent] = useState(false);
+  const [integrations, setIntegrations] = useState<IntegrationStatus[]>([]);
+  const [connectingId, setConnectingId] = useState<string | null>(null);
+  const [githubTokenInput, setGithubTokenInput] = useState('');
+  const [showGithubTokenBox, setShowGithubTokenBox] = useState(false);
+
+  useEffect(() => {
+    window.nexusDesktop?.listIntegrations?.().then(setIntegrations).catch(() => {});
+  }, []);
+
+  const refreshIntegrations = async () => {
+    const list = await window.nexusDesktop?.listIntegrations?.();
+    if (list) setIntegrations(list);
+  };
+
+  const handleConnectIntegration = async (provider: IntegrationStatus) => {
+    if (provider.id === 'github' && !showGithubTokenBox) {
+      setShowGithubTokenBox(true);
+      return;
+    }
+    if (!window.nexusDesktop?.connectIntegration) {
+      pushToast('Desktop required', 'Integrations are available in the NEXUS desktop app.', 'error');
+      return;
+    }
+    setConnectingId(provider.id);
+    try {
+      const res = await window.nexusDesktop.connectIntegration({
+        providerId: provider.id,
+        token: provider.id === 'github' ? githubTokenInput : undefined,
+      });
+      if (!res.ok) {
+        pushToast('Connection failed', res.error || `Could not connect ${provider.name}.`, 'error');
+      } else {
+        pushToast('Connected', `${provider.name} connected${res.account ? ` as ${res.account}` : ''}.`);
+        setGithubTokenInput('');
+        setShowGithubTokenBox(false);
+        await refreshIntegrations();
+      }
+    } finally {
+      setConnectingId(null);
+    }
+  };
+
+  const handleDisconnectIntegration = async (provider: IntegrationStatus) => {
+    if (!window.nexusDesktop?.disconnectIntegration) return;
+    await window.nexusDesktop.disconnectIntegration(provider.id);
+    pushToast('Disconnected', `${provider.name} has been disconnected.`);
+    await refreshIntegrations();
+  };
 
   useEffect(() => {
     setWsName(activeWorkspace.name);
@@ -280,6 +328,106 @@ export function SettingsPage({
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* Connect Integrations */}
+        <section>
+          <h2 className="text-[14px] font-medium text-white">Connect</h2>
+          <p className="text-[12px] text-[#666666] mt-0.5">
+            Connect services to search across your tools from Ctrl+K Universal Search.
+          </p>
+          <div className="mt-3 rounded-md border border-[#1C1C1C] bg-[#060606] divide-y divide-[#141414]">
+            {integrations.length === 0 ? (
+              <div className="p-4 text-[12.5px] text-[#666666]">
+                Integration management is available in the NEXUS desktop application.
+              </div>
+            ) : (
+              integrations.map((item) => (
+                <div key={item.id} className="p-4 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="w-8 h-8 rounded-md bg-[#111111] border border-[#222222] flex items-center justify-center shrink-0">
+                        {hasBrandLogo(item.id === 'google-drive' ? 'googledrive' : item.id) ? (
+                          <BrandLogo
+                            slug={item.id === 'google-drive' ? 'googledrive' : item.id}
+                            name={item.name}
+                            className="w-4 h-4"
+                          />
+                        ) : (
+                          <WorkspaceIcon name="globe" className="w-4 h-4 text-[#A1A1AA]" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[13px] font-medium text-white">{item.name}</span>
+                          <span
+                            className={`text-[10.5px] px-1.5 py-0.5 rounded border ${
+                              item.connected
+                                ? 'bg-[#111111] text-white border-[#3F3F46]'
+                                : 'bg-[#0A0A0A] text-[#71717A] border-[#1F1F1F]'
+                            }`}
+                          >
+                            {item.connected ? (item.account ? `Connected (${item.account})` : 'Connected') : 'Not Connected'}
+                          </span>
+                        </div>
+                        <p className="text-[12px] text-[#888888] mt-0.5">{item.description}</p>
+                        <p className="text-[11px] text-[#52525B] mt-1">Permissions: {item.permissions}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {item.connected ? (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => handleDisconnectIntegration(item)}
+                        >
+                          Disconnect
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          disabled={connectingId === item.id}
+                          onClick={() => handleConnectIntegration(item)}
+                        >
+                          {connectingId === item.id ? 'Connecting...' : 'Connect'}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                  {item.id === 'github' && showGithubTokenBox && !item.connected && (
+                    <div className="flex items-center gap-2 pt-2 border-t border-[#141414]">
+                      <Input
+                        type="password"
+                        value={githubTokenInput}
+                        onChange={(e) => setGithubTokenInput(e.target.value)}
+                        placeholder="Paste GitHub Personal Access Token (repo, read:user)"
+                        className="flex-1"
+                      />
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        disabled={connectingId === 'github' || !githubTokenInput.trim()}
+                        onClick={() => handleConnectIntegration(item)}
+                      >
+                        Save & Connect
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setShowGithubTokenBox(false);
+                          setGithubTokenInput('');
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
           </div>
         </section>
 

@@ -403,7 +403,44 @@ declare global {
         name?: string;
       }>;
       openExternal?: (url: string) => Promise<{ ok: boolean; error?: string }>;
+      listIntegrations?: () => Promise<IntegrationStatus[]>;
+      connectIntegration?: (payload: {
+        providerId: string;
+        token?: string;
+      }) => Promise<{ ok: boolean; account?: string; error?: string }>;
+      disconnectIntegration?: (providerId: string) => Promise<{ ok: boolean; error?: string }>;
+      universalSearch?: (payload: {
+        query: string;
+        filter?: UniversalSearchFilter;
+      }) => Promise<{
+        results: UniversalSearchResult[];
+        errors: { provider: string; message: string }[];
+        connectedProviders: string[];
+      }>;
     };
   }
+}
+
+export type UniversalSearchFilter = 'all' | 'files' | 'emails' | 'documents' | 'messages' | 'code';
+
+export interface IntegrationStatus {
+  id: string;
+  name: string;
+  description: string;
+  permissions: string;
+  authType: 'token' | 'oauth';
+  configured: boolean;
+  connected: boolean;
+  account: string | null;
+}
+
+export interface UniversalSearchResult {
+  provider: string;
+  title: string;
+  description: string;
+  url: string;
+  resultType: Exclude<UniversalSearchFilter, 'all'>;
+  updatedAt: string | null;
+  icon: string;
 }
 
