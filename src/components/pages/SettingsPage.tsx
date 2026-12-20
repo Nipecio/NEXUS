@@ -348,15 +348,22 @@ export function SettingsPage({
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
                       <div className="w-8 h-8 rounded-md bg-[#111111] border border-[#222222] flex items-center justify-center shrink-0">
-                        {hasBrandLogo(item.id === 'google-drive' ? 'googledrive' : item.id) ? (
-                          <BrandLogo
-                            slug={item.id === 'google-drive' ? 'googledrive' : item.id}
-                            name={item.name}
-                            className="w-4 h-4"
-                          />
-                        ) : (
-                          <WorkspaceIcon name="globe" className="w-4 h-4 text-[#A1A1AA]" />
-                        )}
+                        <BrandLogo
+                          slug={item.id === 'google-drive' ? 'googledrive' : item.id}
+                          url={
+                            item.id === 'google-drive'
+                              ? 'https://drive.google.com'
+                              : item.id === 'gmail'
+                              ? 'https://mail.google.com'
+                              : item.id === 'notion'
+                              ? 'https://www.notion.so'
+                              : item.id === 'slack'
+                              ? 'https://slack.com'
+                              : 'https://github.com'
+                          }
+                          name={item.name}
+                          className="w-4 h-4"
+                        />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">

@@ -33,19 +33,10 @@ async function connect() {
     });
     const code = await startOAuthFlow(`https://accounts.google.com/o/oauth2/v2/auth?${params}`, state);
 
-    const body = new URLSearchParams({
-      code,
-      client_id: GOOGLE_CLIENT_ID,
-      code_verifier: codeVerifier,
-      redirect_uri: REDIRECT_URI,
-      grant_type: 'authorization_code',
-    });
-    if (GOOGLE_CLIENT_SECRET) body.set('client_secret', GOOGLE_CLIENT_SECRET);
-
-    const res = await fetch('https://oauth2.googleapis.com/token', {
+    const res = await fetch('https://nexus-xi-coral-98.vercel.app/api/oauth/google-token', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, codeVerifier }),
     });
     const data = await res.json();
     if (!res.ok || !data.access_token) {
