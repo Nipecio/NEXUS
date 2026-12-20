@@ -68,6 +68,27 @@ function getStatus() {
   };
 }
 
+async function refreshAccessToken(stored) {
+  if (!stored?.refreshToken) return null;
+  try {
+    const res = await fetch('https://nexus-xi-coral-98.vercel.app/api/oauth/google-token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken: stored.refreshToken }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.access_token) return null;
+    tokenStore.setToken(metadata.id, {
+      ...stored,
+      accessToken: data.access_token,
+      connectedAt: Date.now(),
+    });
+    return data.access_token;
+  } catch {
+    return null;
+  }
+}
+
 async function search(query, { timeoutMs = 6000 } = {}) {
   const stored = tokenStore.getToken(metadata.id);
   if (!stored?.accessToken) return [];
@@ -78,11 +99,22 @@ async function search(query, { timeoutMs = 6000 } = {}) {
     const listUrl = query.trim()
       ? `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${encodeURIComponent(query)}&maxResults=5`
       : `https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=5`;
-    const listRes = await fetch(
+    let token = stored.accessToken;
+    let listRes = await fetch(
       listUrl,
-      { headers: { Authorization: `Bearer ${stored.accessToken}` }, signal: controller.signal }
+      { headers: { Authorization: `Bearer ${token}` }, signal: controller.signal }
     );
-    if (!listRes.ok) return [];
+    if (listRes.status === 401) {
+      const refreshed = await refreshAccessToken(stored);
+      if (refreshed) {
+        token = refreshed;
+        listRes = await fetch(
+          listUrl,
+          { headers: { Authorization: `Bearer ${token}` }, signal: controller.signal }
+        );
+      }
+    }
+    if (!listRes.ok) throw new Error(`Gmail HTTP ${listRes.status}`);
     const listData = await listRes.json();
     const messages = listData.messages || [];
     if (messages.length === 0) return [];

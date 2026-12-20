@@ -18,30 +18,36 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   let code = '';
   let codeVerifier = '';
+  let refreshToken = '';
   try {
     const parsed = JSON.parse(raw);
     code = parsed.code || '';
     codeVerifier = parsed.codeVerifier || '';
+    refreshToken = parsed.refreshToken || '';
   } catch {
     res.writeHead(400, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Invalid JSON body' }));
     return;
   }
 
-  if (!code || !GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+  if ((!code && !refreshToken) || !GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
     res.writeHead(400, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error: 'Missing code or Google OAuth server configuration' }));
+    res.end(JSON.stringify({ error: 'Missing code/refreshToken or Google OAuth server configuration' }));
     return;
   }
 
   const body = new URLSearchParams({
-    code,
     client_id: GOOGLE_CLIENT_ID,
     client_secret: GOOGLE_CLIENT_SECRET,
-    redirect_uri: REDIRECT_URI,
-    grant_type: 'authorization_code',
+    grant_type: refreshToken ? 'refresh_token' : 'authorization_code',
   });
-  if (codeVerifier) body.set('code_verifier', codeVerifier);
+  if (refreshToken) {
+    body.set('refresh_token', refreshToken);
+  } else {
+    body.set('code', code);
+    body.set('redirect_uri', REDIRECT_URI);
+    if (codeVerifier) body.set('code_verifier', codeVerifier);
+  }
 
   const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',

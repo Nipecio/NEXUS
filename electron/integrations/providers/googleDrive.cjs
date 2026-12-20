@@ -68,6 +68,27 @@ function getStatus() {
   };
 }
 
+async function refreshAccessToken(stored) {
+  if (!stored?.refreshToken) return null;
+  try {
+    const res = await fetch('https://nexus-xi-coral-98.vercel.app/api/oauth/google-token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken: stored.refreshToken }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.access_token) return null;
+    tokenStore.setToken(metadata.id, {
+      ...stored,
+      accessToken: data.access_token,
+      connectedAt: Date.now(),
+    });
+    return data.access_token;
+  } catch {
+    return null;
+  }
+}
+
 async function search(query, { timeoutMs = 6000 } = {}) {
   const stored = tokenStore.getToken(metadata.id);
   if (!stored?.accessToken) return [];
@@ -79,11 +100,22 @@ async function search(query, { timeoutMs = 6000 } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, {
-      headers: { Authorization: `Bearer ${stored.accessToken}` },
+    let token = stored.accessToken;
+    let res = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}` },
       signal: controller.signal,
     });
-    if (!res.ok) return [];
+    if (res.status === 401) {
+      const refreshed = await refreshAccessToken(stored);
+      if (refreshed) {
+        token = refreshed;
+        res = await fetch(url, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        });
+      }
+    }
+    if (!res.ok) throw new Error(`Google Drive HTTP ${res.status}`);
     const data = await res.json();
     return (data.files || []).map((f) => ({
       provider: 'google-drive',
