@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, nativeTheme, shell } = require('electron');
 const path = require('node:path');
 
 const PROD_URL = process.env.NEXUS_APP_URL || 'https://nexus-xi-coral-98.vercel.app';
@@ -61,6 +61,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  nativeTheme.themeSource = 'dark';
   createWindow();
 
   app.on('activate', () => {
