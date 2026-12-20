@@ -907,12 +907,7 @@ export function ProjectModal({
             onChange={(e) => setDueDate(e.target.value)}
           />
         </div>
-        <Input
-          label="Primary link (optional)"
-          placeholder="https://github.com/..."
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-        />
+
 
         {/* Launch Websites Manager */}
         <div className="space-y-2 pt-1">

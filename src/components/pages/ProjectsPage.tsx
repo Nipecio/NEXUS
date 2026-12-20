@@ -235,29 +235,6 @@ export function ProjectsPage({
                 </div>
 
                 <div className="flex items-center gap-4 shrink-0">
-                  <div onClick={(e) => e.stopPropagation()} className="w-24">
-                    <DropdownMenu
-                      align="right"
-                      width="w-36"
-                      items={(['Active', 'Planning', 'Paused', 'Done'] as ProjectStatus[]).map(
-                        (st) => ({
-                          id: st,
-                          label: st,
-                          onSelect: () => updateProject(project.id, { status: st }),
-                        })
-                      )}
-                      trigger={({ toggle }) => (
-                        <button
-                          type="button"
-                          onClick={toggle}
-                          className="inline-flex items-center gap-1.5 text-[12px] text-[#A1A1A1] hover:text-white transition-colors cursor-pointer"
-                        >
-                          <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[project.status]}`} />
-                          {project.status}
-                        </button>
-                      )}
-                    />
-                  </div>
 
                   <span className="hidden md:inline text-[12px] text-[#666666] w-28 truncate">
                     {colTitle || '—'}
