@@ -3,13 +3,16 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build",
     "start": "node server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "electron:dev": "electron .",
+    "electron:build": "electron-builder"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -30,10 +33,36 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
-    "esbuild": "^0.25.0",
+    "esbuild": "^0.28.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
-    "@types/express": "^4.17.21"
+    "@types/express": "^4.17.21",
+    "electron": "^35.1.5",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.nexus.workspace",
+    "productName": "NEXUS",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "electron/**/*",
+      "public/assets/aistudio/Bold_Interwoven_Ribbon_Emblem_865fdc1b.png",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "public/assets/aistudio/Bold_Interwoven_Ribbon_Emblem_865fdc1b.png",
+      "signAndEditExecutable": false
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "public/assets/aistudio/Bold_Interwoven_Ribbon_Emblem_865fdc1b.png"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
   }
 }
