@@ -10,7 +10,7 @@ import { BrandLogo, hasBrandLogo } from '../ui/BrandLogo';
 import { Button, DropdownMenu, EmptyState, InlineRename } from '../ui/Primitives';
 import { ProjectAssistantPanel } from '../ai/ProjectAssistantPanel';
 
-const STATUS_TABS: ('All' | ProjectStatus)[] = ['All', 'Active', 'Planning', 'Paused', 'Done'];
+const STATUS_TABS: ('All' | ProjectStatus)[] = [];
 
 const STATUS_DOT: Record<ProjectStatus, string> = {
   Active: 'bg-[#5FA87B]',

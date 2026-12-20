@@ -88,19 +88,9 @@ export function Sidebar({
       icon: <LayoutGrid className="w-4 h-4" strokeWidth={1.6} />,
     },
     {
-      id: 'collections',
-      label: 'Collections',
-      icon: <Folder className="w-4 h-4" strokeWidth={1.6} />,
-    },
-    {
       id: 'projects',
       label: 'Projects',
       icon: <Briefcase className="w-4 h-4" strokeWidth={1.6} />,
-    },
-    {
-      id: 'launcher',
-      label: 'Project Launcher',
-      icon: <Rocket className="w-4 h-4" strokeWidth={1.6} />,
     },
     {
       id: 'ai',

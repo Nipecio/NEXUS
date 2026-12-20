@@ -375,11 +375,10 @@ export function SettingsPage({
                                 : 'bg-[#0A0A0A] text-[#71717A] border-[#1F1F1F]'
                             }`}
                           >
-                            {item.connected ? (item.account ? `Connected (${item.account})` : 'Connected') : 'Not Connected'}
+                            {item.connected ? 'Connected' : 'Not Connected'}
                           </span>
                         </div>
                         <p className="text-[12px] text-[#888888] mt-0.5">{item.description}</p>
-                        <p className="text-[11px] text-[#52525B] mt-1">Permissions: {item.permissions}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">

@@ -18,11 +18,11 @@ import {
   Search,
   Settings,
   SlidersHorizontal,
-  Sparkles,
   Star,
   StickyNote,
   Trash2,
   X,
+  Zap,
 } from 'lucide-react';
 import type {
   AiHubTab,
@@ -603,7 +603,7 @@ export function HomePage({
             align="right"
             trigger={({ toggle }) => (
               <Button variant="secondary" size="sm" onClick={toggle} className="whitespace-nowrap shrink-0">
-                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <Zap className="w-3.5 h-3.5 shrink-0" />
                 Quick Actions
               </Button>
             )}

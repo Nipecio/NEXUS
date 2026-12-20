@@ -616,7 +616,7 @@ export function CommandPalette({
                   }
                 }}
                 placeholder="Search apps, files, or connected services..."
-                className="flex-1 bg-transparent text-[13.5px] text-white placeholder-[#555555] focus:outline-none"
+                className="flex-1 bg-transparent text-[13.5px] text-white placeholder-[#555555] border-0 outline-none focus:outline-none focus-visible:outline-none focus:ring-0"
               />
               {query.trim().length > 1 && (
                 <button
