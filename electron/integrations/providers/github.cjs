@@ -76,7 +76,11 @@ async function search(query, { timeoutMs = 6000 } = {}) {
   const qLower = query.toLowerCase();
   const issueQuery = stored.account ? `${query} involves:${stored.account}` : query;
   const [repoRes, issueRes] = await Promise.allSettled([
-    fetchWithTimeout(`${GITHUB_API}/user/repos?per_page=100&sort=updated`, stored.accessToken, timeoutMs),
+    fetchWithTimeout(
+      `${GITHUB_API}/user/repos?per_page=100&sort=updated&visibility=all&affiliation=owner,collaborator,organization_member`,
+      stored.accessToken,
+      timeoutMs
+    ),
     fetchWithTimeout(`${GITHUB_API}/search/issues?q=${encodeURIComponent(issueQuery)}&per_page=5`, stored.accessToken, timeoutMs),
   ]);
 

@@ -78,7 +78,7 @@ export function CommandPalette({
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiResponse, setAiResponse] = useState<AiSearchResponse | null>(null);
-  const [universalFilter, setUniversalFilter] = useState<UniversalSearchFilter>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'local' | 'github' | 'google-drive' | 'notion' | 'gmail' | 'slack'>('all');
   const [universalLoading, setUniversalLoading] = useState(false);
   const [universalResults, setUniversalResults] = useState<UniversalSearchResult[]>([]);
   const [connectedProviders, setConnectedProviders] = useState<string[]>([]);
@@ -100,7 +100,7 @@ export function CommandPalette({
     }
     setUniversalLoading(true);
     const timer = setTimeout(() => {
-      window.nexusDesktop?.universalSearch?.({ query: trimmed, filter: universalFilter })
+      window.nexusDesktop?.universalSearch?.({ query: trimmed, filter: 'all' })
         .then((res) => {
           setUniversalResults(res.results || []);
         })
@@ -110,7 +110,7 @@ export function CommandPalette({
         .finally(() => setUniversalLoading(false));
     }, 250);
     return () => clearTimeout(timer);
-  }, [open, query, universalFilter]);
+  }, [open, query]);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -602,7 +602,7 @@ export function CommandPalette({
             exit={{ opacity: 0, scale: 0.98, y: -4 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             onKeyDown={handleKeyDown}
-            className="relative w-full max-w-[580px] max-h-[82vh] flex flex-col rounded-lg bg-[#0D0D0D] border border-[#1C1C1C] shadow-[0_24px_72px_rgba(0,0,0,0.9)] overflow-hidden"
+            className="relative w-full max-w-[760px] max-h-[84vh] flex flex-col rounded-lg bg-[#0D0D0D] border border-[#1C1C1C] shadow-[0_24px_72px_rgba(0,0,0,0.9)] overflow-hidden"
           >
             {/* Input Header */}
             <div className="flex items-center gap-2.5 px-4 h-12 border-b border-[#1C1C1C]">
@@ -640,75 +640,80 @@ export function CommandPalette({
               </kbd>
             </div>
 
-            {/* Universal Search Filters & Connected Services */}
-            <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-[#161616] bg-[#080808]">
-              <div className="flex items-center gap-1 overflow-x-auto">
-                {(['all', 'files', 'emails', 'documents', 'messages', 'code'] as UniversalSearchFilter[]).map(
-                  (f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      onClick={() => setUniversalFilter(f)}
-                      className={`px-2 py-0.5 rounded text-[11px] capitalize transition-colors cursor-pointer ${
-                        universalFilter === f
-                          ? 'bg-white text-black font-medium'
-                          : 'text-[#71717A] hover:text-white hover:bg-[#141414]'
-                      }`}
-                    >
-                      {f}
-                    </button>
-                  )
-                )}
-              </div>
-              <span className="text-[10.5px] text-[#52525B] shrink-0">
-                {connectedProviders.length > 0
-                  ? `Connected: ${connectedProviders.join(', ')}`
-                  : 'No services connected'}
-              </span>
+            {/* Source Tabs */}
+            <div className="flex items-center gap-1 px-4 py-2 border-b border-[#161616] bg-[#080808] overflow-x-auto shrink-0">
+              {(
+                [
+                  { id: 'all', label: 'All' },
+                  { id: 'local', label: 'Local' },
+                  { id: 'github', label: 'GitHub' },
+                  { id: 'google-drive', label: 'Drive' },
+                  { id: 'notion', label: 'Notion' },
+                  { id: 'gmail', label: 'Gmail' },
+                  { id: 'slack', label: 'Slack' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-2.5 py-1 rounded text-[11.5px] whitespace-nowrap transition-colors cursor-pointer ${
+                    activeTab === tab.id
+                      ? 'bg-white text-black font-medium'
+                      : 'text-[#71717A] hover:text-white hover:bg-[#141414]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
             {/* Universal Search Results */}
-            {(universalLoading || universalResults.length > 0) && (
-              <div className="border-b border-[#161616] bg-[#090909] px-3 py-2 max-h-[220px] overflow-y-auto">
-                <div className="flex items-center justify-between px-1 mb-1.5">
-                  <span className="text-[10.5px] font-medium uppercase tracking-wider text-[#666666]">
-                    Connected Services
-                  </span>
-                  {universalLoading && <Loader2 className="w-3 h-3 animate-spin text-[#666666]" />}
+            {activeTab !== 'local' &&
+              (universalLoading ||
+                universalResults.filter((r) => activeTab === 'all' || r.provider === activeTab).length > 0) && (
+                <div className="border-b border-[#161616] bg-[#090909] px-3 py-2 max-h-[260px] overflow-y-auto shrink-0">
+                  <div className="flex items-center justify-between px-1 mb-1.5">
+                    <span className="text-[10.5px] font-medium uppercase tracking-wider text-[#666666]">
+                      {activeTab === 'all' ? 'Connected Services' : activeTab}
+                    </span>
+                    {universalLoading && <Loader2 className="w-3 h-3 animate-spin text-[#666666]" />}
+                  </div>
+                  <div className="space-y-1">
+                    {universalResults
+                      .filter((r) => activeTab === 'all' || r.provider === activeTab)
+                      .map((item, i) => (
+                        <button
+                          key={`${item.provider}-${i}`}
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            openExternalUrl(item.url);
+                          }}
+                          className="w-full flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-md hover:bg-[#141414] text-left transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <BrandLogo
+                              slug={item.provider === 'google-drive' ? 'googledrive' : item.provider}
+                              url={item.url}
+                              name={item.provider}
+                              className="w-4 h-4 shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <div className="text-[12.5px] text-white truncate">{item.title}</div>
+                              <div className="text-[11px] text-[#666666] truncate">{item.description}</div>
+                            </div>
+                          </div>
+                          {item.updatedAt && (
+                            <span className="text-[10.5px] text-[#52525B] shrink-0">
+                              {new Date(item.updatedAt).toLocaleDateString()}
+                            </span>
+                          )}
+                        </button>
+                      ))}
+                  </div>
                 </div>
-                <div className="space-y-1">
-                  {universalResults.map((item, i) => (
-                    <button
-                      key={`${item.provider}-${i}`}
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        openExternalUrl(item.url);
-                      }}
-                      className="w-full flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-md hover:bg-[#141414] text-left transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <BrandLogo
-                          slug={item.provider === 'google-drive' ? 'googledrive' : item.provider}
-                          url={item.url}
-                          name={item.provider}
-                          className="w-4 h-4 shrink-0"
-                        />
-                        <div className="min-w-0">
-                          <div className="text-[12.5px] text-white truncate">{item.title}</div>
-                          <div className="text-[11px] text-[#666666] truncate">{item.description}</div>
-                        </div>
-                      </div>
-                      {item.updatedAt && (
-                        <span className="text-[10.5px] text-[#52525B] shrink-0">
-                          {new Date(item.updatedAt).toLocaleDateString()}
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+              )}
 
             {/* AI Search Results Mode */}
             {(aiLoading || aiError || aiResponse) && (
@@ -788,11 +793,13 @@ export function CommandPalette({
 
             {/* Results */}
             <div ref={listRef} className="max-h-[380px] overflow-y-auto p-1.5">
-              {allItems.length === 0 ? (
+              {activeTab !== 'all' && activeTab !== 'local' ? null : allItems.length === 0 &&
+                universalResults.length === 0 &&
+                !universalLoading ? (
                 <div className="py-12 text-center">
                   <p className="text-[13px] text-[#888888]">No matches found for &ldquo;{query}&rdquo;.</p>
                 </div>
-              ) : (
+              ) : allItems.length === 0 ? null : (
                 groups.map(([groupName, entries]) => (
                   <div key={groupName} className="mb-1.5 last:mb-0">
                     <div className="px-2.5 pt-2 pb-1 text-[11px] font-medium text-[#666666]">

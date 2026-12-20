@@ -29,17 +29,10 @@ async function connect() {
     });
     const code = await startOAuthFlow(`https://slack.com/oauth/v2/authorize?${params}`, state);
 
-    const body = new URLSearchParams({
-      client_id: SLACK_ID,
-      code,
-      code_verifier: codeVerifier,
-      redirect_uri: REDIRECT_URI,
-    });
-    if (SLACK_SECRET) body.set('client_secret', SLACK_SECRET);
-    const res = await fetch('https://slack.com/api/oauth.v2.access', {
+    const res = await fetch('https://nexus-xi-coral-98.vercel.app/api/oauth/slack-token', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, codeVerifier }),
     });
     const data = await res.json();
     const accessToken = data.authed_user?.access_token || data.access_token;
