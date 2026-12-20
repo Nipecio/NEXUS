@@ -625,13 +625,39 @@ function NexusWorkspaceShell({
 
 /* ---------- Root Auth Gate ---------- */
 
+function DesktopOnlyScreen({
+  title,
+  message,
+}: {
+  title: string;
+  message: string;
+}) {
+  return (
+    <div className="min-h-screen w-full bg-black text-white flex items-center justify-center px-6">
+      <div className="w-full max-w-[420px] rounded-xl border border-[#1C1C1C] bg-[#080808] p-8 text-center">
+        <div className="flex items-center justify-center gap-2.5 mb-6">
+          <NexusMark className="w-8 h-7" />
+          <span className="text-[14px] font-semibold tracking-[0.14em] text-white">NEXUS</span>
+        </div>
+        <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-white">{title}</h1>
+        <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#A1A1A1]">{message}</p>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
+  const isElectron =
+    typeof window !== 'undefined' &&
+    Boolean((window as unknown as { nexusDesktop?: { isElectron?: boolean } }).nexusDesktop?.isElectron);
   const [authConfig, setAuthConfig] = useState<AuthConfigState>({ status: 'loading' });
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authView, setAuthView] = useState<AuthView>('login');
   const [authMessage, setAuthMessage] = useState<string | null>(null);
   const [recoveryActive, setRecoveryActive] = useState(false);
+  const [emailConfirmedInBrowser, setEmailConfirmedInBrowser] = useState(false);
+  const [passwordUpdatedInBrowser, setPasswordUpdatedInBrowser] = useState(false);
 
   const initializeAuth = useCallback(async () => {
     setAuthLoading(true);
@@ -697,6 +723,14 @@ export default function App() {
           setAuthView('verify');
           setAuthMessage('Please verify your email address before accessing your workspace.');
         } else {
+          if (
+            !isElectron &&
+            (currentPath === '/auth/callback' ||
+              searchParams.has('code') ||
+              window.location.hash.includes('access_token'))
+          ) {
+            setEmailConfirmedInBrowser(true);
+          }
           setSession(activeSession);
         }
       }
@@ -750,6 +784,9 @@ export default function App() {
             window.location.search.includes('code=') ||
             window.location.hash.includes('access_token'))
         ) {
+          if (!isElectron) {
+            setEmailConfirmedInBrowser(true);
+          }
           window.history.replaceState({}, document.title, '/');
         }
       });
@@ -781,6 +818,10 @@ export default function App() {
   const handlePasswordUpdated = () => {
     setRecoveryActive(false);
     window.history.replaceState({}, document.title, '/');
+    if (!isElectron) {
+      setPasswordUpdatedInBrowser(true);
+      return;
+    }
     if (session?.user?.email_confirmed_at) {
       setAuthMessage(null);
     } else {
@@ -791,6 +832,31 @@ export default function App() {
 
   if (authLoading) {
     return <LoadingScreen label="Connecting to NEXUS..." />;
+  }
+
+  if (!isElectron && !recoveryActive) {
+    if (emailConfirmedInBrowser) {
+      return (
+        <DesktopOnlyScreen
+          title="Congrats, your email is confirmed"
+          message="Sign in on the NEXUS desktop app to continue."
+        />
+      );
+    }
+    if (passwordUpdatedInBrowser) {
+      return (
+        <DesktopOnlyScreen
+          title="Password updated"
+          message="Sign in on the NEXUS desktop app with your new password to continue."
+        />
+      );
+    }
+    return (
+      <DesktopOnlyScreen
+        title="NEXUS is a desktop app"
+        message="Open the downloaded NEXUS desktop app to sign in and access your workspace."
+      />
+    );
   }
 
   const verifiedUser = session?.user?.email_confirmed_at ? session.user : null;
