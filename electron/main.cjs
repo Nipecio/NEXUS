@@ -5,14 +5,17 @@ const PROD_URL = process.env.NEXUS_APP_URL || 'https://nexus-xi-coral-98.vercel.
 const DEV_URL = process.env.NEXUS_DEV_URL || 'http://localhost:3000';
 const isDev = !app.isPackaged && process.env.NODE_ENV !== 'production';
 
-const APP_ICON = path.join(
-  __dirname,
-  '..',
-  'public',
-  'assets',
-  'aistudio',
-  'Bold_Interwoven_Ribbon_Emblem_865fdc1b.png'
-);
+const APP_ICON =
+  process.platform === 'win32'
+    ? path.join(__dirname, 'icon.png')
+    : path.join(
+        __dirname,
+        '..',
+        'public',
+        'assets',
+        'aistudio',
+        'Bold_Interwoven_Ribbon_Emblem_865fdc1b.png'
+      );
 
 function isSameOrigin(targetUrl, baseUrl) {
   try {

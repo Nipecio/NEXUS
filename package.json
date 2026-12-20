@@ -54,7 +54,7 @@
     ],
     "win": {
       "target": "nsis",
-      "icon": "public/assets/aistudio/Bold_Interwoven_Ribbon_Emblem_865fdc1b.png",
+      "icon": "electron/icon.png",
       "signAndEditExecutable": false
     },
     "mac": {
