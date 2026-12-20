@@ -17,20 +17,25 @@ const metadata = {
 async function connect() {
   try {
     const state = crypto.randomBytes(16).toString('hex');
+    const codeVerifier = crypto.randomBytes(32).toString('base64url');
+    const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url');
     const params = new URLSearchParams({
       client_id: SLACK_ID,
       user_scope: 'search:read',
       redirect_uri: REDIRECT_URI,
+      code_challenge: codeChallenge,
+      code_challenge_method: 'S256',
       state,
     });
     const code = await startOAuthFlow(`https://slack.com/oauth/v2/authorize?${params}`, state);
 
     const body = new URLSearchParams({
       client_id: SLACK_ID,
-      client_secret: SLACK_SECRET,
       code,
+      code_verifier: codeVerifier,
       redirect_uri: REDIRECT_URI,
     });
+    if (SLACK_SECRET) body.set('client_secret', SLACK_SECRET);
     const res = await fetch('https://slack.com/api/oauth.v2.access', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

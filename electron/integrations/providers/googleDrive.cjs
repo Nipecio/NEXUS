@@ -18,6 +18,8 @@ const metadata = {
 async function connect() {
   try {
     const state = crypto.randomBytes(16).toString('hex');
+    const codeVerifier = crypto.randomBytes(32).toString('base64url');
+    const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url');
     const params = new URLSearchParams({
       client_id: GOOGLE_CLIENT_ID,
       redirect_uri: REDIRECT_URI,
@@ -25,6 +27,8 @@ async function connect() {
       scope: 'https://www.googleapis.com/auth/drive.metadata.readonly',
       access_type: 'offline',
       prompt: 'consent',
+      code_challenge: codeChallenge,
+      code_challenge_method: 'S256',
       state,
     });
     const code = await startOAuthFlow(`https://accounts.google.com/o/oauth2/v2/auth?${params}`, state);
@@ -32,6 +36,7 @@ async function connect() {
     const body = new URLSearchParams({
       code,
       client_id: GOOGLE_CLIENT_ID,
+      code_verifier: codeVerifier,
       redirect_uri: REDIRECT_URI,
       grant_type: 'authorization_code',
     });

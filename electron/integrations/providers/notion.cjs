@@ -28,18 +28,12 @@ async function connect() {
     });
     const code = await startOAuthFlow(`https://api.notion.com/v1/oauth/authorize?${params}`, state);
 
-    const basic = Buffer.from(`${NOTION_CLIENT_ID}:${NOTION_CLIENT_SECRET}`).toString('base64');
-    const res = await fetch('https://api.notion.com/v1/oauth/token', {
+    const res = await fetch('https://nexus-xi-coral-98.vercel.app/api/oauth/notion-token', {
       method: 'POST',
       headers: {
-        Authorization: `Basic ${basic}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        grant_type: 'authorization_code',
-        code,
-        redirect_uri: NOTION_REDIRECT_URI,
-      }),
+      body: JSON.stringify({ code }),
     });
     const data = await res.json();
     if (!res.ok || !data.access_token) {
